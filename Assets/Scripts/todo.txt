@@ -1,0 +1,53 @@
+// Chess
+// will b. gaming
+// 8 December 2026
+// it's chess.
+
+CHANGELOG
+
+	-
+
+
+TODO
+	
+	- MAKE SET VARIABLES WITH {get {} set {}} INSTEAD OF FUNCTIONS
+	- Create 8x8 board
+		- BoardCell class
+			- stores coordinate of self
+			- stores chess piece on self
+
+	- Create each piece; "ChessPiece" class
+		- Each piece has a "Moveset" variable
+			- Pawn
+				- One space forward (Blockable, No capture)
+				- If first move, can move two spaces forward (Blockable, No capture)
+				- If piece diagonally forward, on that cell (Capture)
+				- En passant (Capture)
+			- Knight
+				- Static list of coordinates relative to knight's position (Capture)
+			- Bishop
+				- Diagonal (Capture on end)
+					- (1,1) (-1,1) (-1,-1) (1,-1), each added until capture (Capture)
+			- Rook
+				- Linear (Capture on end)
+					- (1,0) (0,1) (-1,0) (0,-1), each added until capture (Capture)
+			- Queen
+				- Diagonal + Linear (Capture)
+			- King
+				- Static list of coordinates relative to king's position (Capture)
+				- Castling (If first move) (Blocked by (Blocked by check) (Target rook's first move)
+
+	- List<BoardCell> GetLegalMoves(ChessPiece chessPiece)
+		- Returns list of all board cells that this piece can legally move to
+
+	- List<ChessPiece> GetTargets(ChessPiece chessPiece)
+		- Returns list of all chess pieces that this piece can attack
+
+	- List<ChessPiece> GetThreats(ChessPiece chessPiece)
+		- Returns list of all chess pieces that can attack this piece
+
+	- Set up pieces on board for a default preset
+	- Turn system
+	- If a move results in your king being threatened, it is not legal
+	- Win/end condition
+	- Try a "tag" system in which arbitrary pieces can be assigned a "noisy" tag that makes them make noise when moving or something
