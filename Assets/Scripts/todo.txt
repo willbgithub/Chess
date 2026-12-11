@@ -27,15 +27,15 @@ TODO
 				- Static list of coordinates relative to knight's position (Capture)
 			- Bishop
 				- Diagonal (Capture on end)
-					- (1,1) (-1,1) (-1,-1) (1,-1), each added until capture (Capture)
+					- (1,1) (-1,1) (-1,-1) (1,-1), each added until capture (Capture) (Repeat)
 			- Rook
 				- Linear (Capture on end)
-					- (1,0) (0,1) (-1,0) (0,-1), each added until capture (Capture)
+					- (1,0) (0,1) (-1,0) (0,-1), each added until capture (Capture) (Repeat)
 			- Queen
-				- Diagonal + Linear (Capture)
+				- Diagonal + Linear (Capture) (Repeat)
 			- King
 				- Static list of coordinates relative to king's position (Capture)
-				- Castling (If first move) (Blocked by (Blocked by check) (Target rook's first move)
+				- Castling (If first move) (Blocked) (Blocked by check) (Target rook's first move)
 
 	- List<BoardCell> GetLegalMoves(ChessPiece chessPiece)
 		- Returns list of all board cells that this piece can legally move to
