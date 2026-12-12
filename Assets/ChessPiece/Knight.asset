@@ -15,3 +15,4 @@ MonoBehaviour:
   _moveset: {fileID: 11400000, guid: 8e118204014520c4488a6c433b981dac, type: 2}
   _whiteSprite: {fileID: 21300000, guid: ca783447623068249b4572ede428e786, type: 3}
   _blackSprite: {fileID: 21300000, guid: 8d3ec053f3b54074387c6330b8d09212, type: 3}
+  _pieceName: Knight

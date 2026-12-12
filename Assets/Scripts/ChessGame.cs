@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ public class ChessGame : MonoBehaviour
     [SerializeField] Transform boardCellContainer;
 
     [SerializeField] GameObject boardCellPrefab;
+    [SerializeField] BoardCell[,] boardCells = new BoardCell[8,8];
 
     [SerializeField] ChessPiece pawnPrefab;
     [SerializeField] ChessPiece knightPrefab;
@@ -16,6 +18,136 @@ public class ChessGame : MonoBehaviour
 
     [SerializeField] GameObject chessPiecePrefab;
 
+    // Data
+    ChessPieceObject selectedChessPieceObject;
+
+    public void OnChessPieceObjectPointerClick(ChessPieceObject chessPieceObject)
+    {
+        if (selectedChessPieceObject != chessPieceObject)
+        {
+            OnDeselect();
+            OnSelect(chessPieceObject);
+        }
+        else
+        {
+            OnDeselect();
+        }
+    }
+    void OnSelect(ChessPieceObject chessPieceObject)
+    {
+        selectedChessPieceObject = chessPieceObject;
+        ShowLegalMoves(chessPieceObject);
+    }
+    void OnDeselect()
+    {
+        selectedChessPieceObject = null;
+        for (int column = 0; column < 8; column++)
+        {
+            for (int row = 0; row < 8; row++)
+            {
+                BoardCell cell = boardCells[column, row];
+                cell.SetDot(false);
+            }
+        }
+    }
+    void ShowLegalMoves(ChessPieceObject chessPieceObject)
+    {
+        int emergency = 200;
+
+        List<Move> moves = chessPieceObject.chessPiece.moveset.moves;
+        Vector2Int origin = chessPieceObject.coordinate;
+        for (int i = 0; i < moves.Count; i++)
+        {
+            Move move = moves[i];
+            bool repeat = true;
+            Vector2Int targetCoordinate = move.targetCoordinate;
+            Vector2Int clearCoordinate = move.clearCoordinate;
+            if (chessPieceObject.team == ChessPieceObject.TEAM.BLACK)
+            {
+                targetCoordinate.y = -targetCoordinate.y;
+                clearCoordinate.y = -clearCoordinate.y;
+            }
+            Vector2Int coordinate = origin + targetCoordinate;
+
+            // Target coordinate is out of bounds!
+            if (!IsValidCoordinate(coordinate))
+            {
+                continue;
+            }
+            BoardCell boardCell = GetBoardCell(coordinate);
+
+            // Clear coordinate is occupied!
+            if ((clearCoordinate.x != 0 || clearCoordinate.y != 0) && GetBoardCell(clearCoordinate + origin).chessPieceObject != null)
+            {
+                Debug.Log("Clear coordinate OCCUPIED!");
+                continue;
+            }
+            
+            while (repeat && emergency > 0)
+            {
+                emergency--;
+
+                Debug.Log($"boardCell: {boardCell}");
+                Debug.Log($"boardCell.chessPieceObject: {boardCell.chessPieceObject}");
+                Debug.Log($"move.captureMode: {move.captureMode}");
+
+                // Target space is occupied by friendly piece!
+                if (boardCell.chessPieceObject != null && boardCell.chessPieceObject.team == chessPieceObject.team)
+                {
+                    repeat = false;
+                    continue;
+                }
+
+                // Target space is occupied and cannot be captured!
+                if (boardCell.chessPieceObject != null && move.captureMode == Move.CAPTURE_MODE.NO_CAPTURE)
+                {
+                    repeat = false;
+                    continue;
+                }
+
+                // Target space isn't occupied and is an exclusive capture!
+                if (boardCell.chessPieceObject == null && move.captureMode == Move.CAPTURE_MODE.EXCLUSIVE_CAPTURE)
+                {
+                    repeat = false;
+                    continue;
+                }
+
+                // Piece has moved already and the move disallows that!
+                if (chessPieceObject.moved && move.firstMove)
+                {
+                    repeat = false;
+                    continue;
+                }
+
+                boardCell.SetDot(true);
+
+                coordinate += targetCoordinate;
+                // Target coordinate is out of bounds!
+                if (!IsValidCoordinate(coordinate))
+                {
+                    repeat = false;
+                    continue;
+                }
+                boardCell = GetBoardCell(coordinate);
+
+                repeat = move.repeat;
+            }
+            if (emergency == 0)
+            {
+                Debug.LogError("ERROR: Infinite loop prevented!");
+            }
+        }
+    }
+    BoardCell GetBoardCell(Vector2Int position)
+    {
+        return boardCells[position.x, position.y];
+    }
+    bool IsValidCoordinate(Vector2Int position)
+    {
+        bool valid = position.x >= 0 && position.x < 8 && position.y >= 0 && position.y < 8;
+        Debug.Log($"IsValidCoordinate({position}) -> {valid}");
+        return valid;
+    }
     void CreateBoard()
     {
         Debug.Log("ChessGame: CreateBoard()");
@@ -29,76 +161,73 @@ public class ChessGame : MonoBehaviour
 
                 BoardCell boardCell = Instantiate(boardCellPrefab, boardCellContainer).GetComponent<BoardCell>();
 
+                boardCells[column, row] = boardCell;
                 boardCell.coordinate = coordinate;
 
                 // White backrank
                 if (row == 0)
                 {
+                    ChessPieceObject chessPiece = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
+                    chessPiece.transform.SetSiblingIndex(1);
                     if (column == 0 || column == 7)
                     {
-                        ChessPieceObject rook = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        rook.Initialize(rookPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                        chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                     }
                     else if (column == 1 || column == 6)
                     {
-                        ChessPieceObject knight = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        knight.Initialize(knightPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                        chessPiece.Initialize(this, knightPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                     }
                     else if (column == 2 || column == 5)
                     {
-                        ChessPieceObject bishop = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        bishop.Initialize(bishopPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                        chessPiece.Initialize(this, bishopPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                     }
                     else if (column == 3)
                     {
-                        ChessPieceObject queen = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        queen.Initialize(queenPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                        chessPiece.Initialize(this, queenPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                     }
                     else
                     {
-                        ChessPieceObject king = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        king.Initialize(kingPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                        chessPiece.Initialize(this, kingPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                     }
                 }
                 // White pawns
                 else if (row == 1)
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    pawn.Initialize(pawnPrefab, ChessPieceObject.TEAM.WHITE, coordinate);
+                    pawn.transform.SetSiblingIndex(1);
+                    pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                 }
                 // Black pawns
                 else if (row == 6)
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    pawn.Initialize(pawnPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                    pawn.transform.SetSiblingIndex(1);
+                    pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                 }
                 // Black backrank
                 else if (row == 7)
                 {
+                    ChessPieceObject chessPiece = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
+                    chessPiece.transform.SetSiblingIndex(1);
                     if (column == 0 || column == 7)
                     {
-                        ChessPieceObject rook = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        rook.Initialize(rookPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                        chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                     }
                     else if (column == 1 || column == 6)
                     {
-                        ChessPieceObject knight = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        knight.Initialize(knightPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                        chessPiece.Initialize(this, knightPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                     }
                     else if (column == 2 || column == 5)
                     {
-                        ChessPieceObject bishop = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        bishop.Initialize(bishopPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                        chessPiece.Initialize(this, bishopPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                     }
                     else if (column == 3)
                     {
-                        ChessPieceObject queen = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        queen.Initialize(queenPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                        chessPiece.Initialize(this, queenPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                     }
                     else
                     {
-                        ChessPieceObject king = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                        king.Initialize(kingPrefab, ChessPieceObject.TEAM.BLACK, coordinate);
+                        chessPiece.Initialize(this, kingPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                     }
                 }
             }

@@ -20,4 +20,10 @@ public class ChessPiece : ScriptableObject
     {
         get { return _blackSprite; }
     }
+
+    [SerializeField] string _pieceName;
+    public string pieceName
+    {
+        get { return _pieceName; }
+    }
 }

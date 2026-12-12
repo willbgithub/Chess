@@ -1,23 +1,57 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class ChessPieceObject : MonoBehaviour
 {
     public enum TEAM { WHITE, BLACK };
 
-    ChessPiece chessPiece;
-    TEAM team;
-    Vector2Int coordinate;
+    [SerializeField] ChessGame _parent;
+    public ChessGame parent
+    {
+        get { return _parent; }
+        set { _parent = value; }
+    }
+
+    [SerializeField] ChessPiece _chessPiece;
+    public ChessPiece chessPiece
+    {
+        get { return _chessPiece; }
+        set { _chessPiece = value; }
+    }
+
+    [SerializeField] TEAM _team;
+    public TEAM team
+    {
+        get { return _team; }
+        set { _team = value; }
+    }
+
+    [SerializeField] Vector2Int _coordinate;
+    public Vector2Int coordinate
+    {
+        get { return _coordinate; }
+        set { _coordinate = value; }
+    }
+
+    [SerializeField] bool _moved;
+    public bool moved
+    {
+        get { return _moved; }
+        set { _moved = value; }
+    }
 
     [SerializeField] Image sprite;
 
-    public void Initialize(ChessPiece chessPiece, TEAM team, Vector2Int coordinate)
+    public void Initialize(ChessGame parent, ChessPiece chessPiece, TEAM team, BoardCell boardCell)
     {
-        Debug.Log($"ChessPieceObject: Initialize({chessPiece}, {team}, {coordinate})");
+        //Debug.Log($"ChessPieceObject: Initialize({chessPiece}, {team}, {coordinate})");
+        this.parent = parent;
         this.chessPiece = chessPiece;
         this.team = team;
-        this.coordinate = coordinate;
-
+        boardCell.chessPieceObject = this;
+        coordinate = boardCell.coordinate;
+        moved = false;
         if (team == TEAM.WHITE)
         {
             sprite.sprite = chessPiece.whiteSprite;
@@ -28,13 +62,23 @@ public class ChessPieceObject : MonoBehaviour
         }
     }
 
+    public void OnPointerClick()
+    {
+        parent.OnChessPieceObjectPointerClick(this);
+    }
+
+    public override string ToString()
+    {
+        return chessPiece.pieceName;
+    }
+
     void Awake()
     {
-        Debug.Log("ChessPieceObject: Awake()");
+        //Debug.Log("ChessPieceObject: Awake()");
     }
     void Start()
     {
-        Debug.Log("ChessPieceObject: Start()");
+        //Debug.Log("ChessPieceObject: Start()");
     }
     void Update()
     {

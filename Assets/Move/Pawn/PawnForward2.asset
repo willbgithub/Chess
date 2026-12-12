@@ -16,5 +16,7 @@ MonoBehaviour:
   _clearCoordinate: {x: 0, y: 1}
   _blockable: 1
   _captureMode: 0
+  _firstMove: 1
   _repeat: 0
   _castle: 0
+  _enPassant: 0

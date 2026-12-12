@@ -15,3 +15,4 @@ MonoBehaviour:
   _moveset: {fileID: 11400000, guid: 31252a2f743c03d45921455e2f2f9efc, type: 2}
   _whiteSprite: {fileID: 21300000, guid: fa70e47bcf4cef743b2fc686e929d2f8, type: 3}
   _blackSprite: {fileID: 21300000, guid: 0ed8c91f1c36ccd4d9837fa348101f22, type: 3}
+  _pieceName: Pawn

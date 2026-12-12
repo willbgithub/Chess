@@ -27,6 +27,10 @@ public class Move : ScriptableObject
     public CAPTURE_MODE captureMode
     { get { return _captureMode; } }
 
+    [SerializeField] bool _firstMove;
+    public bool firstMove
+    { get { return _firstMove; } }
+
     // Move is repeatable until a condition has failed
 
     [SerializeField] bool _repeat;

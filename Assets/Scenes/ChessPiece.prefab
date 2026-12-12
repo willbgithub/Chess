@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 1273813362689603615}
   - component: {fileID: 8350898969276636862}
   - component: {fileID: 7273047913329135913}
+  - component: {fileID: 6031566738863993026}
   m_Layer: 0
   m_Name: ChessPiece
   m_TagString: Untagged
@@ -133,4 +134,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09628c825c33bf94a9670e58c2f81fa3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  _parent: {fileID: 0}
+  _chessPiece: {fileID: 0}
+  _team: 0
+  _coordinate: {x: 0, y: 0}
   sprite: {fileID: 1028764955768501097}
+--- !u!114 &6031566738863993026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4102839928114247129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 7273047913329135913}
+          m_TargetAssemblyTypeName: ChessPieceObject, Assembly-CSharp
+          m_MethodName: OnPointerClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2

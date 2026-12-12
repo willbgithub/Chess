@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class BoardCell : MonoBehaviour
 {
     [SerializeField] Image background;
+    [SerializeField] Image dot;
     [SerializeField] TMP_Text numberLabel;
     [SerializeField] TMP_Text letterLabel;
     [SerializeField] Color darkSquareColor;
@@ -18,7 +19,7 @@ public class BoardCell : MonoBehaviour
         get { return _coordinate; }
         set 
         {
-            Debug.Log($"BoardCell: SetCoordinate({value})");
+            //Debug.Log($"BoardCell: SetCoordinate({value})");
             _coordinate = value;
 
             // Set color
@@ -27,12 +28,14 @@ public class BoardCell : MonoBehaviour
                 background.color = lightSquareColor;
                 numberLabel.color = darkSquareColor;
                 letterLabel.color = darkSquareColor;
+                dot.color = darkSquareColor;
             }
             else
             {
                 background.color = darkSquareColor;
                 numberLabel.color = lightSquareColor;
                 letterLabel.color = lightSquareColor;
+                dot.color = lightSquareColor;
             }
 
             name = (value.x + 8 * value.y).ToString();
@@ -56,14 +59,24 @@ public class BoardCell : MonoBehaviour
             }
         }
     }
-    [SerializeField] ChessPiece _chessPiece;
-    public ChessPiece chessPiece
+    [SerializeField] ChessPieceObject _chessPieceObject;
+    public ChessPieceObject chessPieceObject
     {
-        get { return _chessPiece;}
+        get { return _chessPieceObject;}
         set
         {
-            _chessPiece = value;
+            _chessPieceObject = value;
         }
+    }
+
+    public void SetDot(bool dot)
+    {
+        this.dot.gameObject.SetActive(dot);
+    }
+
+    public override string ToString()
+    {
+        return _coordinate.ToString();
     }
 
     // Built-in
@@ -74,6 +87,7 @@ public class BoardCell : MonoBehaviour
     void Start()
     {
         //Debug.Log("BoardCell: Start()");
+        SetDot(false);
     }
     void Update()
     {

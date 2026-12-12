@@ -15,3 +15,4 @@ MonoBehaviour:
   _moveset: {fileID: 11400000, guid: 61b51a6ceea986848bd1a1ef1b524e01, type: 2}
   _whiteSprite: {fileID: 21300000, guid: 31409f38d645bed47ad6c3e53eeaf2a4, type: 3}
   _blackSprite: {fileID: 21300000, guid: 44bfb06270ff1224bbf9c18e02960872, type: 3}
+  _pieceName: Rook
