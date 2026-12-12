@@ -435,6 +435,7 @@ GameObject:
   - component: {fileID: 3597430087168838624}
   - component: {fileID: 3627801210064628565}
   - component: {fileID: 8684359110657713745}
+  - component: {fileID: 5586848006065594901}
   m_Layer: 0
   m_Name: BoardCell
   m_TagString: Untagged
@@ -491,5 +492,36 @@ MonoBehaviour:
   letterLabel: {fileID: 8244918932728358990}
   darkSquareColor: {r: 0.70980394, g: 0.5294118, b: 0.38823533, a: 1}
   lightSquareColor: {r: 0.9450981, g: 0.85098046, b: 0.70980394, a: 1}
+  _parent: {fileID: 0}
   _coordinate: {x: 0, y: 0}
-  _chessPiece: {fileID: 0}
+  _chessPieceObject: {fileID: 0}
+  _assignedMove: {fileID: 0}
+--- !u!114 &5586848006065594901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9060952853808257323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 8684359110657713745}
+          m_TargetAssemblyTypeName: BoardCell, Assembly-CSharp
+          m_MethodName: OnPointerClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2

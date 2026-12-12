@@ -21,6 +21,34 @@ public class ChessGame : MonoBehaviour
     // Data
     ChessPieceObject selectedChessPieceObject;
 
+    public void OnBoardCellPointerClick(BoardCell boardCell)
+    {
+        if (boardCell.assignedMove.IsUnityNull())
+        {
+            return;
+        }
+        OnMove(boardCell, selectedChessPieceObject);
+    }
+    public void OnMove(BoardCell boardCell, ChessPieceObject chessPiece)
+    {
+        if (!boardCell.chessPieceObject.IsUnityNull())
+        {
+            OnCapture(boardCell.chessPieceObject);
+        }
+
+        BoardCell originCell = GetBoardCell(chessPiece.coordinate);
+        originCell.chessPieceObject = null;
+        chessPiece.transform.SetParent(boardCell.transform);
+        chessPiece.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 0);
+        chessPiece.coordinate = boardCell.coordinate;
+        chessPiece.moved = true;
+        boardCell.chessPieceObject = chessPiece;
+        OnDeselect();
+    }
+    void OnCapture(ChessPieceObject chessPiece)
+    {
+        Destroy(chessPiece.gameObject);
+    }
     public void OnChessPieceObjectPointerClick(ChessPieceObject chessPieceObject)
     {
         if (selectedChessPieceObject != chessPieceObject)
@@ -46,7 +74,7 @@ public class ChessGame : MonoBehaviour
             for (int row = 0; row < 8; row++)
             {
                 BoardCell cell = boardCells[column, row];
-                cell.SetDot(false);
+                cell.assignedMove = null;
             }
         }
     }
@@ -59,6 +87,7 @@ public class ChessGame : MonoBehaviour
         for (int i = 0; i < moves.Count; i++)
         {
             Move move = moves[i];
+            Debug.Log($"Move: {move}");
             bool repeat = true;
             Vector2Int targetCoordinate = move.targetCoordinate;
             Vector2Int clearCoordinate = move.clearCoordinate;
@@ -72,6 +101,7 @@ public class ChessGame : MonoBehaviour
             // Target coordinate is out of bounds!
             if (!IsValidCoordinate(coordinate))
             {
+                Debug.Log("Target coordinate is out of bounds!");
                 continue;
             }
             BoardCell boardCell = GetBoardCell(coordinate);
@@ -79,7 +109,7 @@ public class ChessGame : MonoBehaviour
             // Clear coordinate is occupied!
             if ((clearCoordinate.x != 0 || clearCoordinate.y != 0) && GetBoardCell(clearCoordinate + origin).chessPieceObject != null)
             {
-                Debug.Log("Clear coordinate OCCUPIED!");
+                Debug.Log("Clear coordinate is occupied!");
                 continue;
             }
             
@@ -87,13 +117,10 @@ public class ChessGame : MonoBehaviour
             {
                 emergency--;
 
-                Debug.Log($"boardCell: {boardCell}");
-                Debug.Log($"boardCell.chessPieceObject: {boardCell.chessPieceObject}");
-                Debug.Log($"move.captureMode: {move.captureMode}");
-
                 // Target space is occupied by friendly piece!
                 if (boardCell.chessPieceObject != null && boardCell.chessPieceObject.team == chessPieceObject.team)
                 {
+                    Debug.Log("Target space is occupied by friendly piece!");
                     repeat = false;
                     continue;
                 }
@@ -101,6 +128,7 @@ public class ChessGame : MonoBehaviour
                 // Target space is occupied and cannot be captured!
                 if (boardCell.chessPieceObject != null && move.captureMode == Move.CAPTURE_MODE.NO_CAPTURE)
                 {
+                    Debug.Log("Target space is occupied and cannot be captured!");
                     repeat = false;
                     continue;
                 }
@@ -108,6 +136,7 @@ public class ChessGame : MonoBehaviour
                 // Target space isn't occupied and is an exclusive capture!
                 if (boardCell.chessPieceObject == null && move.captureMode == Move.CAPTURE_MODE.EXCLUSIVE_CAPTURE)
                 {
+                    Debug.Log("Target space isn't occupied and is an exclusive capture!");
                     repeat = false;
                     continue;
                 }
@@ -115,22 +144,30 @@ public class ChessGame : MonoBehaviour
                 // Piece has moved already and the move disallows that!
                 if (chessPieceObject.moved && move.firstMove)
                 {
+                    Debug.Log("Piece has already moved and the move disallows that!");
                     repeat = false;
                     continue;
                 }
 
-                boardCell.SetDot(true);
+                if (boardCell.chessPieceObject != null && move.captureMode == Move.CAPTURE_MODE.CAPTURE)
+                {
+                    // Don't continue, just mark the next step as invalid
+                    repeat = false;
+                }
+
+                boardCell.assignedMove = move;
 
                 coordinate += targetCoordinate;
                 // Target coordinate is out of bounds!
                 if (!IsValidCoordinate(coordinate))
                 {
+                    Debug.Log("Target coordinate is out of bounds!");
                     repeat = false;
                     continue;
                 }
                 boardCell = GetBoardCell(coordinate);
 
-                repeat = move.repeat;
+                repeat = repeat && move.repeat;
             }
             if (emergency == 0)
             {
@@ -162,6 +199,9 @@ public class ChessGame : MonoBehaviour
                 BoardCell boardCell = Instantiate(boardCellPrefab, boardCellContainer).GetComponent<BoardCell>();
 
                 boardCells[column, row] = boardCell;
+
+
+                boardCell.parent = this;
                 boardCell.coordinate = coordinate;
 
                 // White backrank

@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.VisualScripting;
 using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,12 @@ public class BoardCell : MonoBehaviour
     [SerializeField] Color lightSquareColor;
 
     // Data
+    [SerializeField] ChessGame _parent;
+    public ChessGame parent
+    {
+        get { return _parent; }
+        set { _parent = value; }
+    }
     [SerializeField] Vector2Int _coordinate;
     public Vector2Int coordinate
     {
@@ -38,7 +45,7 @@ public class BoardCell : MonoBehaviour
                 dot.color = lightSquareColor;
             }
 
-            name = (value.x + 8 * value.y).ToString();
+            name = $"({value.x}, {value.y})";
 
             // Set labels
             if (value.x == 0)
@@ -68,6 +75,16 @@ public class BoardCell : MonoBehaviour
             _chessPieceObject = value;
         }
     }
+    [SerializeField] Move _assignedMove;
+    public Move assignedMove
+    {
+        get { return _assignedMove; }
+        set
+        {
+            _assignedMove = value;
+            SetDot(!value.IsUnityNull());
+        }
+    }
 
     public void SetDot(bool dot)
     {
@@ -77,6 +94,11 @@ public class BoardCell : MonoBehaviour
     public override string ToString()
     {
         return _coordinate.ToString();
+    }
+
+    public void OnPointerClick()
+    {
+        parent.OnBoardCellPointerClick(this);
     }
 
     // Built-in
