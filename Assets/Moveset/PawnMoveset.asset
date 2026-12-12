@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b170e94f0e3fdfc4297ff8f7d4e94262, type: 3}
+  m_Name: PawnMoveset
+  m_EditorClassIdentifier: Assembly-CSharp::Moveset
+  _moves:
+  - {fileID: 11400000, guid: fa454e4a70b6b66468e62a954665759a, type: 2}
+  - {fileID: 11400000, guid: 0b0005cdc6c748a428a3682f32929fac, type: 2}
+  - {fileID: 11400000, guid: 8478c9b5eb46d6d40bdd7053509a3792, type: 2}
+  - {fileID: 11400000, guid: 20f9e7ac84f3f7b4db5c3344c0e22780, type: 2}

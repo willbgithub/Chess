@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137332be29ae5474dbcec3c68c3ddeea, type: 3}
+  m_Name: Bishop
+  m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
+  _moveset: {fileID: 11400000, guid: a2ecb7ab615dc2a46ab8c27bd70d002c, type: 2}
+  _whiteSprite: {fileID: 21300000, guid: 3b500e11b3e781444b8bc64a6baf0592, type: 3}
+  _blackSprite: {fileID: 21300000, guid: 2a4e695c05ebb7544ab498a47e659c6f, type: 3}

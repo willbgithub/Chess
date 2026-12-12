@@ -148,6 +148,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 678aba188007cad40bf5fcd9d3229440, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  boardCellContainer: {fileID: 256781231}
+  boardCellPrefab: {fileID: 9060952853808257323, guid: 4c82ea841ce3bf449a13304ae879f5f6, type: 3}
+  pawnPrefab: {fileID: 11400000, guid: 1310c3890b0d08f49a52e80f1ae731fb, type: 2}
+  knightPrefab: {fileID: 11400000, guid: 25ac84e07a1448e4f8b710640b810788, type: 2}
+  bishopPrefab: {fileID: 11400000, guid: cdb71dee9e8773b44a8a9625c9636824, type: 2}
+  rookPrefab: {fileID: 11400000, guid: 76f8f9c35d260dd47bddbe44bb212cb1, type: 2}
+  queenPrefab: {fileID: 11400000, guid: 2076d0d7b4ce04d4d8e0cbf782a9abc1, type: 2}
+  kingPrefab: {fileID: 11400000, guid: d6937ed6c4dcde541b429db84bf04cd2, type: 2}
+  chessPiecePrefab: {fileID: 4102839928114247129, guid: fa948014cf6e0a247b08893b415b2787, type: 3}
 --- !u!4 &220523460
 Transform:
   m_ObjectHideFlags: 0
@@ -216,10 +225,10 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
-  m_StartCorner: 0
-  m_StartAxis: 0
-  m_CellSize: {x: 100, y: 100}
+  m_ChildAlignment: 4
+  m_StartCorner: 2
+  m_StartAxis: 1
+  m_CellSize: {x: 125, y: 125}
   m_Spacing: {x: 0, y: 0}
   m_Constraint: 1
   m_ConstraintCount: 8
@@ -437,7 +446,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -622,6 +631,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 260385646}
-  - {fileID: 220523460}
   - {fileID: 739181419}
   - {fileID: 1795699983}
+  - {fileID: 220523460}

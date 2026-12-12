@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b170e94f0e3fdfc4297ff8f7d4e94262, type: 3}
+  m_Name: KnightMoveset
+  m_EditorClassIdentifier: Assembly-CSharp::Moveset
+  _moves:
+  - {fileID: 11400000, guid: b503ac4e33be3f54a99568c7fbcd9cdc, type: 2}
+  - {fileID: 11400000, guid: cd6cc016ab7d263438f661ca60caed31, type: 2}
+  - {fileID: 11400000, guid: 1cb4a290de92b8b40bbead2b3e6d0baa, type: 2}
+  - {fileID: 11400000, guid: 146d2e66ffb90de49be852752126c935, type: 2}
+  - {fileID: 11400000, guid: 4c5be3a2bb3bc6c43a4b5e42b4999b8e, type: 2}
+  - {fileID: 11400000, guid: 1bec0715c6fb20847b9cd6bb84f7fd0f, type: 2}
+  - {fileID: 11400000, guid: 8cf02cbd2ca13f24197b18883ffa6d5c, type: 2}
+  - {fileID: 11400000, guid: cf50165e4fef07b47953a72b4fc26209, type: 2}

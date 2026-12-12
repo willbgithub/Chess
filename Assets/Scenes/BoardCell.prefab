@@ -410,5 +410,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardCell
   background: {fileID: 5141552862354202773}
-  darkSquareColor: {r: 0.70980394, g: 0.53333336, b: 0.38823533, a: 0}
-  lightSquareColor: {r: 0.94117653, g: 0.85098046, b: 0.70980394, a: 0}
+  numberLabel: {fileID: 4922465062897607064}
+  letterLabel: {fileID: 8244918932728358990}
+  darkSquareColor: {r: 0.70980394, g: 0.5294118, b: 0.38823533, a: 1}
+  lightSquareColor: {r: 0.9450981, g: 0.85098046, b: 0.70980394, a: 1}
+  _coordinate: {x: 0, y: 0}
+  _chessPiece: {fileID: 0}

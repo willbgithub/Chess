@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b170e94f0e3fdfc4297ff8f7d4e94262, type: 3}
+  m_Name: QueenMoveset
+  m_EditorClassIdentifier: Assembly-CSharp::Moveset
+  _moves:
+  - {fileID: 11400000, guid: 4e93622ff5aa53f41b6b0b668a361c01, type: 2}
+  - {fileID: 11400000, guid: 6aa66523c438eaa4899cd2be1f1979ce, type: 2}
+  - {fileID: 11400000, guid: db170c69c82052f4a81e63dd98720bc1, type: 2}
+  - {fileID: 11400000, guid: b0f63a2f13516634bab5c87c17a678bf, type: 2}
+  - {fileID: 11400000, guid: dddbe8d89b5bd6c41a1b9fb479c5da71, type: 2}
+  - {fileID: 11400000, guid: 6535730f5535ba4419afd3063ea46af1, type: 2}
+  - {fileID: 11400000, guid: b0d9c1452d5709b4a83147023d4cddd9, type: 2}
+  - {fileID: 11400000, guid: 7ca3f5bb2e7a6654ab7aa555545405dc, type: 2}

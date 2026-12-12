@@ -18,24 +18,49 @@ TODO
 
 	- Create each piece; "ChessPiece" class
 		- Each piece has a "Moveset" variable
+			
+			TAGS
+			- Blockable
+				- Move can be blocked if a piece is in the way
+			- First Move
+				- If piece has already moved, it cannot execute this move
+			- Clear (Coordinate)
+				- Coordinate must be free of pieces to execute this move
+			- Capture Mode
+				- No Capture
+					- Piece cannot capture any enemy pieces
+				- Capture
+					- If the target coordinate is an enemy piece, it can be captured.
+					- If the move is also blockable, it will still capture.
+					- If the move is also repeatable, it will only capture the first target piece
+				- Exclusive Capture
+					- Equivalent to Capture, but the move cannot be executed unless the target square contains an enemy piece
+			- Repeat
+				- Move will repeat until the end of the board is reached, or it's blocked by Blockable
+			- Castle
+				- Requires the king and target rook to be on their first move, the path to be clear of checks, and no pieces to be in the way.
+
+			PIECES
 			- Pawn
-				- One space forward (Blockable, No capture)
-				- If first move, can move two spaces forward (Blockable, No capture)
-				- If piece diagonally forward, on that cell (Capture)
+				- One space forward (Blockable)
+				- Two spaces forward (Blockable) (First Move) (Clear (0, 1))
+				- Diagonally forward (1,1),(-1,1) (Exclusive Capture)
+					- Remember to negate Y coordinate when playing as black
 				- En passant (Capture)
 			- Knight
-				- Static list of coordinates relative to knight's position (Capture)
+				- Static list of coordinates relative to knight's position (Blockable) (Capture)
 			- Bishop
-				- Diagonal (Capture on end)
-					- (1,1) (-1,1) (-1,-1) (1,-1), each added until capture (Capture) (Repeat)
+				- Diagonal (Blockable) (Capture) (Repeat)
+					- (1,1) (-1,1) (-1,-1) (1,-1), each a move with these properties
 			- Rook
-				- Linear (Capture on end)
-					- (1,0) (0,1) (-1,0) (0,-1), each added until capture (Capture) (Repeat)
+				- Linear (Blockable) (Capture) (Repeat)
+					- (1,0) (0,1) (-1,0) (0,-1), each a move with these properties
 			- Queen
-				- Diagonal + Linear (Capture) (Repeat)
+				- Diagonal + Linear (Blockable) (Capture) (Repeat)
 			- King
-				- Static list of coordinates relative to king's position (Capture)
-				- Castling (If first move) (Blocked) (Blocked by check) (Target rook's first move)
+				- Static list of coordinates relative to king's position (Blockable) (Capture)
+				- Castling
+		
 
 	- List<BoardCell> GetLegalMoves(ChessPiece chessPiece)
 		- Returns list of all board cells that this piece can legally move to

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137332be29ae5474dbcec3c68c3ddeea, type: 3}
+  m_Name: Queen
+  m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
+  _moveset: {fileID: 11400000, guid: 2b2df3cd9584ffc4ebc885041ae42005, type: 2}
+  _whiteSprite: {fileID: 21300000, guid: 3cdfe448d606e5246a0da4134b4a697e, type: 3}
+  _blackSprite: {fileID: 21300000, guid: ee2ce6a202583ba44acf233983e46ee4, type: 3}

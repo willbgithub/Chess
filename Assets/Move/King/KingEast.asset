@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 703057d8a42d0664b85d69e311b822e7, type: 3}
+  m_Name: KingEast
+  m_EditorClassIdentifier: Assembly-CSharp::Move
+  _targetCoordinate: {x: 1, y: 0}
+  _clearCoordinate: {x: 0, y: 0}
+  _blockable: 1
+  _captureMode: 1
+  _repeat: 0
+  _castle: 0
+  _enPassant: 0
