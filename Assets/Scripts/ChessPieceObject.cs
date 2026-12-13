@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -27,11 +28,18 @@ public class ChessPieceObject : MonoBehaviour
         set { _team = value; }
     }
 
-    [SerializeField] Vector2Int _coordinate;
-    public Vector2Int coordinate
+    [SerializeField] BoardCell _boardCell;
+    public BoardCell boardCell
     {
-        get { return _coordinate; }
-        set { _coordinate = value; }
+        get { return _boardCell; }
+        set 
+        {
+            if (!_boardCell.IsUnityNull())
+            {
+                _boardCell.chessPieceObject = null;
+            }
+            _boardCell = value;
+        }
     }
 
     [SerializeField] bool _moved;
@@ -49,8 +57,8 @@ public class ChessPieceObject : MonoBehaviour
         this.parent = parent;
         this.chessPiece = chessPiece;
         this.team = team;
+        this.boardCell = boardCell;
         boardCell.chessPieceObject = this;
-        coordinate = boardCell.coordinate;
         moved = false;
         if (team == TEAM.WHITE)
         {
@@ -60,11 +68,6 @@ public class ChessPieceObject : MonoBehaviour
         {
             sprite.sprite = chessPiece.blackSprite;
         }
-    }
-
-    public void OnPointerClick()
-    {
-        parent.OnChessPieceObjectPointerClick(this);
     }
 
     public override string ToString()

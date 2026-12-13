@@ -23,11 +23,22 @@ public class ChessGame : MonoBehaviour
 
     public void OnBoardCellPointerClick(BoardCell boardCell)
     {
+        if (!boardCell.chessPieceObject.IsUnityNull())
+        {
+            if (selectedChessPieceObject.IsUnityNull() || selectedChessPieceObject.team == boardCell.chessPieceObject.team)
+            {
+                // Select piece
+                OnSelect(boardCell.chessPieceObject);
+                return;
+            }
+        }
         if (boardCell.assignedMove.IsUnityNull())
         {
             return;
         }
+        // Execute move
         OnMove(boardCell, selectedChessPieceObject);
+
     }
     public void OnMove(BoardCell boardCell, ChessPieceObject chessPiece)
     {
@@ -35,12 +46,10 @@ public class ChessGame : MonoBehaviour
         {
             OnCapture(boardCell.chessPieceObject);
         }
-
-        BoardCell originCell = GetBoardCell(chessPiece.coordinate);
-        originCell.chessPieceObject = null;
         chessPiece.transform.SetParent(boardCell.transform);
+        chessPiece.transform.SetSiblingIndex(2);
         chessPiece.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 0);
-        chessPiece.coordinate = boardCell.coordinate;
+        chessPiece.boardCell = boardCell;
         chessPiece.moved = true;
         boardCell.chessPieceObject = chessPiece;
         OnDeselect();
@@ -49,20 +58,9 @@ public class ChessGame : MonoBehaviour
     {
         Destroy(chessPiece.gameObject);
     }
-    public void OnChessPieceObjectPointerClick(ChessPieceObject chessPieceObject)
-    {
-        if (selectedChessPieceObject != chessPieceObject)
-        {
-            OnDeselect();
-            OnSelect(chessPieceObject);
-        }
-        else
-        {
-            OnDeselect();
-        }
-    }
     void OnSelect(ChessPieceObject chessPieceObject)
     {
+        OnDeselect();
         selectedChessPieceObject = chessPieceObject;
         ShowLegalMoves(chessPieceObject);
     }
@@ -83,7 +81,7 @@ public class ChessGame : MonoBehaviour
         int emergency = 200;
 
         List<Move> moves = chessPieceObject.chessPiece.moveset.moves;
-        Vector2Int origin = chessPieceObject.coordinate;
+        Vector2Int origin = chessPieceObject.boardCell.coordinate;
         for (int i = 0; i < moves.Count; i++)
         {
             Move move = moves[i];
@@ -208,7 +206,7 @@ public class ChessGame : MonoBehaviour
                 if (row == 0)
                 {
                     ChessPieceObject chessPiece = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    chessPiece.transform.SetSiblingIndex(1);
+                    chessPiece.transform.SetSiblingIndex(2);
                     if (column == 0 || column == 7)
                     {
                         chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
@@ -234,21 +232,21 @@ public class ChessGame : MonoBehaviour
                 else if (row == 1)
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    pawn.transform.SetSiblingIndex(1);
+                    pawn.transform.SetSiblingIndex(2);
                     pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
                 }
                 // Black pawns
                 else if (row == 6)
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    pawn.transform.SetSiblingIndex(1);
+                    pawn.transform.SetSiblingIndex(2);
                     pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
                 }
                 // Black backrank
                 else if (row == 7)
                 {
                     ChessPieceObject chessPiece = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
-                    chessPiece.transform.SetSiblingIndex(1);
+                    chessPiece.transform.SetSiblingIndex(2);
                     if (column == 0 || column == 7)
                     {
                         chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
