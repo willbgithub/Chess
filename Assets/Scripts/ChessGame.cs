@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
 public class ChessGame : MonoBehaviour
 {
     [SerializeField] Transform boardCellContainer;
+    [SerializeField] TMP_Text turnLabel;
 
     [SerializeField] GameObject boardCellPrefab;
     [SerializeField] BoardCell[,] boardCells = new BoardCell[8,8];
@@ -19,13 +21,45 @@ public class ChessGame : MonoBehaviour
     [SerializeField] GameObject chessPiecePrefab;
 
     // Data
+    GameManager.TEAM activeTeam;
     ChessPieceObject selectedChessPieceObject;
 
+
+    void SwapTurn()
+    {
+        if (activeTeam == GameManager.TEAM.WHITE)
+        {
+            SetTurn(GameManager.TEAM.BLACK);
+        }
+        else
+        {
+            SetTurn(GameManager.TEAM.WHITE);
+        }
+    }
+    void SetTurn(GameManager.TEAM team)
+    {
+        activeTeam = team;
+        if (team == GameManager.TEAM.WHITE)
+        {
+            turnLabel.text = "White's turn!";
+        }
+        else if (team == GameManager.TEAM.BLACK)
+        {
+            turnLabel.text = "Black's turn!";
+        }
+    }
     public void OnBoardCellPointerClick(BoardCell boardCell)
     {
         if (!boardCell.chessPieceObject.IsUnityNull())
         {
-            if (selectedChessPieceObject.IsUnityNull() || selectedChessPieceObject.team == boardCell.chessPieceObject.team)
+            // There is a chess piece on this cell
+            if (boardCell.chessPieceObject == selectedChessPieceObject)
+            {
+                // Deselect the current piece
+                OnDeselect();
+                return;
+            }
+            if ((boardCell.chessPieceObject.team == activeTeam && selectedChessPieceObject.IsUnityNull()) || activeTeam == boardCell.chessPieceObject.team)
             {
                 // Select piece
                 OnSelect(boardCell.chessPieceObject);
@@ -34,13 +68,14 @@ public class ChessGame : MonoBehaviour
         }
         if (boardCell.assignedMove.IsUnityNull())
         {
+            // No legal move
             return;
         }
         // Execute move
         OnMove(boardCell, selectedChessPieceObject);
 
     }
-    public void OnMove(BoardCell boardCell, ChessPieceObject chessPiece)
+    void OnMove(BoardCell boardCell, ChessPieceObject chessPiece)
     {
         if (!boardCell.chessPieceObject.IsUnityNull())
         {
@@ -52,6 +87,9 @@ public class ChessGame : MonoBehaviour
         chessPiece.boardCell = boardCell;
         chessPiece.moved = true;
         boardCell.chessPieceObject = chessPiece;
+
+        SwapTurn();
+
         OnDeselect();
     }
     void OnCapture(ChessPieceObject chessPiece)
@@ -89,7 +127,7 @@ public class ChessGame : MonoBehaviour
             bool repeat = true;
             Vector2Int targetCoordinate = move.targetCoordinate;
             Vector2Int clearCoordinate = move.clearCoordinate;
-            if (chessPieceObject.team == ChessPieceObject.TEAM.BLACK)
+            if (chessPieceObject.team == GameManager.TEAM.BLACK)
             {
                 targetCoordinate.y = -targetCoordinate.y;
                 clearCoordinate.y = -clearCoordinate.y;
@@ -209,23 +247,23 @@ public class ChessGame : MonoBehaviour
                     chessPiece.transform.SetSiblingIndex(2);
                     if (column == 0 || column == 7)
                     {
-                        chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                        chessPiece.Initialize(this, rookPrefab, GameManager.TEAM.WHITE, boardCell);
                     }
                     else if (column == 1 || column == 6)
                     {
-                        chessPiece.Initialize(this, knightPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                        chessPiece.Initialize(this, knightPrefab, GameManager.TEAM.WHITE, boardCell);
                     }
                     else if (column == 2 || column == 5)
                     {
-                        chessPiece.Initialize(this, bishopPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                        chessPiece.Initialize(this, bishopPrefab, GameManager.TEAM.WHITE, boardCell);
                     }
                     else if (column == 3)
                     {
-                        chessPiece.Initialize(this, queenPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                        chessPiece.Initialize(this, queenPrefab, GameManager.TEAM.WHITE, boardCell);
                     }
                     else
                     {
-                        chessPiece.Initialize(this, kingPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                        chessPiece.Initialize(this, kingPrefab, GameManager.TEAM.WHITE, boardCell);
                     }
                 }
                 // White pawns
@@ -233,14 +271,14 @@ public class ChessGame : MonoBehaviour
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
                     pawn.transform.SetSiblingIndex(2);
-                    pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.WHITE, boardCell);
+                    pawn.Initialize(this, pawnPrefab, GameManager.TEAM.WHITE, boardCell);
                 }
                 // Black pawns
                 else if (row == 6)
                 {
                     ChessPieceObject pawn = Instantiate(chessPiecePrefab, boardCell.transform).GetComponent<ChessPieceObject>();
                     pawn.transform.SetSiblingIndex(2);
-                    pawn.Initialize(this, pawnPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                    pawn.Initialize(this, pawnPrefab, GameManager.TEAM.BLACK, boardCell);
                 }
                 // Black backrank
                 else if (row == 7)
@@ -249,23 +287,23 @@ public class ChessGame : MonoBehaviour
                     chessPiece.transform.SetSiblingIndex(2);
                     if (column == 0 || column == 7)
                     {
-                        chessPiece.Initialize(this, rookPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                        chessPiece.Initialize(this, rookPrefab, GameManager.TEAM.BLACK, boardCell);
                     }
                     else if (column == 1 || column == 6)
                     {
-                        chessPiece.Initialize(this, knightPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                        chessPiece.Initialize(this, knightPrefab, GameManager.TEAM.BLACK, boardCell);
                     }
                     else if (column == 2 || column == 5)
                     {
-                        chessPiece.Initialize(this, bishopPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                        chessPiece.Initialize(this, bishopPrefab, GameManager.TEAM.BLACK, boardCell);
                     }
                     else if (column == 3)
                     {
-                        chessPiece.Initialize(this, queenPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                        chessPiece.Initialize(this, queenPrefab, GameManager.TEAM.BLACK, boardCell);
                     }
                     else
                     {
-                        chessPiece.Initialize(this, kingPrefab, ChessPieceObject.TEAM.BLACK, boardCell);
+                        chessPiece.Initialize(this, kingPrefab, GameManager.TEAM.BLACK, boardCell);
                     }
                 }
             }
@@ -280,6 +318,7 @@ public class ChessGame : MonoBehaviour
     {
         Debug.Log("ChessGame: Start()");
         CreateBoard();
+        SetTurn(GameManager.TEAM.WHITE);
     }
     void Update()
     {

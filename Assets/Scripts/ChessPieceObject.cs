@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class ChessPieceObject : MonoBehaviour
 {
-    public enum TEAM { WHITE, BLACK };
+    
 
     [SerializeField] ChessGame _parent;
     public ChessGame parent
@@ -21,8 +21,8 @@ public class ChessPieceObject : MonoBehaviour
         set { _chessPiece = value; }
     }
 
-    [SerializeField] TEAM _team;
-    public TEAM team
+    [SerializeField] GameManager.TEAM _team;
+    public GameManager.TEAM team
     {
         get { return _team; }
         set { _team = value; }
@@ -51,7 +51,7 @@ public class ChessPieceObject : MonoBehaviour
 
     [SerializeField] Image sprite;
 
-    public void Initialize(ChessGame parent, ChessPiece chessPiece, TEAM team, BoardCell boardCell)
+    public void Initialize(ChessGame parent, ChessPiece chessPiece, GameManager.TEAM team, BoardCell boardCell)
     {
         //Debug.Log($"ChessPieceObject: Initialize({chessPiece}, {team}, {coordinate})");
         this.parent = parent;
@@ -60,7 +60,7 @@ public class ChessPieceObject : MonoBehaviour
         this.boardCell = boardCell;
         boardCell.chessPieceObject = this;
         moved = false;
-        if (team == TEAM.WHITE)
+        if (team == GameManager.TEAM.WHITE)
         {
             sprite.sprite = chessPiece.whiteSprite;
         }
