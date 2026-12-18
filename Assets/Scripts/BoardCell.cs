@@ -3,7 +3,7 @@ using Unity.VisualScripting;
 using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System.Collections.Generic;
 public class BoardCell : MonoBehaviour
 {
     [SerializeField] Image background;
@@ -75,8 +75,8 @@ public class BoardCell : MonoBehaviour
             _chessPieceObject = value;
         }
     }
-    [SerializeField] Move _assignedMove;
-    public Move assignedMove
+    [SerializeField] MoveData _assignedMove;
+    public MoveData assignedMove
     {
         get { return _assignedMove; }
         set
@@ -86,11 +86,11 @@ public class BoardCell : MonoBehaviour
         }
     }
 
+    // Functions
     public void SetDot(bool dot)
     {
         this.dot.gameObject.SetActive(dot);
     }
-
     public override string ToString()
     {
         return _coordinate.ToString();

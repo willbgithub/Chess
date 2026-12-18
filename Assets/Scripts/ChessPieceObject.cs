@@ -51,6 +51,15 @@ public class ChessPieceObject : MonoBehaviour
 
     [SerializeField] Image sprite;
 
+    public ChessPieceObject(ChessPieceObject chessPieceObject)
+    {
+        parent = chessPieceObject.parent;
+        chessPiece = chessPieceObject.chessPiece;
+        team = chessPieceObject.team;
+        boardCell = chessPieceObject.boardCell;
+        moved = chessPieceObject.moved;
+        sprite.sprite = chessPieceObject.sprite.sprite;
+    }
     public void Initialize(ChessGame parent, ChessPiece chessPiece, GameManager.TEAM team, BoardCell boardCell)
     {
         //Debug.Log($"ChessPieceObject: Initialize({chessPiece}, {team}, {coordinate})");

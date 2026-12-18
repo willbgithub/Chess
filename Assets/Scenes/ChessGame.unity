@@ -150,7 +150,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   boardCellContainer: {fileID: 256781231}
   turnLabel: {fileID: 1189740701}
-  boardCellPrefab: {fileID: 9060952853808257323, guid: 4c82ea841ce3bf449a13304ae879f5f6, type: 3}
+  chessBoardData:
+    _activeTeam: 0
+    _parent: {fileID: 0}
+    kingPrefab: {fileID: 0}
   pawnPrefab: {fileID: 11400000, guid: 1310c3890b0d08f49a52e80f1ae731fb, type: 2}
   knightPrefab: {fileID: 11400000, guid: 25ac84e07a1448e4f8b710640b810788, type: 2}
   bishopPrefab: {fileID: 11400000, guid: cdb71dee9e8773b44a8a9625c9636824, type: 2}
@@ -158,6 +161,7 @@ MonoBehaviour:
   queenPrefab: {fileID: 11400000, guid: 2076d0d7b4ce04d4d8e0cbf782a9abc1, type: 2}
   kingPrefab: {fileID: 11400000, guid: d6937ed6c4dcde541b429db84bf04cd2, type: 2}
   chessPiecePrefab: {fileID: 4102839928114247129, guid: fa948014cf6e0a247b08893b415b2787, type: 3}
+  boardCellPrefab: {fileID: 9060952853808257323, guid: 4c82ea841ce3bf449a13304ae879f5f6, type: 3}
 --- !u!4 &220523460
 Transform:
   m_ObjectHideFlags: 0

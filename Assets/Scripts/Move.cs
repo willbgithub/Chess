@@ -15,24 +15,19 @@ public class Move : ScriptableObject
     public Vector2Int clearCoordinate
     { get { return _clearCoordinate; } }
 
-    // If target coordinate contains piece, leave it to Capture mode to determine if move is valid
-    [SerializeField] bool _blockable;
-    public bool blockable
-    { get { return _blockable; } }
-
-    // NO_CAPTURE           Move cannot capture pieces
+    // NO_CAPTURE           Move cannot capture pieces      (Pawn forward)
     // CAPTURE              Move can capture pieces
-    // EXCLUSIVE_CAPTURE    Move can only capture pieces
+    // EXCLUSIVE_CAPTURE    Move can only capture pieces    (Pawn diagonal)
     [SerializeField] CAPTURE_MODE _captureMode;
     public CAPTURE_MODE captureMode
     { get { return _captureMode; } }
 
+    // Whether the move can only be done as the piece's first move (Pawn forward 2 spaces)
     [SerializeField] bool _firstMove;
     public bool firstMove
     { get { return _firstMove; } }
 
-    // Move is repeatable until a condition has failed
-
+    // Whether move is repeatable until another condition fails
     [SerializeField] bool _repeat;
     public bool repeat
     { get { return _repeat; } }
