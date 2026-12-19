@@ -16,6 +16,7 @@ public class ChessPiece
     {
         Debug.Log($"ChessPiece: Copy Constructor({chessPiece})");
         chessPieceDefinition = chessPiece.chessPieceDefinition;
+        Debug.Log($"chessPieceDefinition: {chessPieceDefinition}");
         team = chessPiece.team;
     }
 

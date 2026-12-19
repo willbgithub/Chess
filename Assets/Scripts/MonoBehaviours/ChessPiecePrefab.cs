@@ -22,9 +22,10 @@ public class ChessPiecePrefab : MonoBehaviour
             }
         }
     }
-    void Initialize(ChessPieceDefinition chessPieceDefinition, TEAM team)
+    public void Initialize(ChessPiece chessPiece)
     {
-        chessPiece = new ChessPiece(chessPieceDefinition, team);
+        Debug.Log($"ChessPiecePrefab: Initialize({chessPiece})");
+        this.chessPiece = new ChessPiece(chessPiece);
     }
     public override string ToString()
     {
@@ -32,11 +33,11 @@ public class ChessPiecePrefab : MonoBehaviour
     }
     void Awake()
     {
-        Debug.Log("ChessPiecePrefab: Awake()");
+        //Debug.Log("ChessPiecePrefab: Awake()");
     }
     void Start()
     {
-        Debug.Log("ChessPiecePrefab: Start()");
+        //Debug.Log("ChessPiecePrefab: Start()");
     }
     void Update()
     {

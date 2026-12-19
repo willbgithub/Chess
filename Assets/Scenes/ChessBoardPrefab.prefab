@@ -49,6 +49,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2365ae4a0ea23ea43a115c049ccd54f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  lightSquareColor: {r: 0.77647066, g: 0.6627451, b: 0.45882356, a: 1}
+  darkSquareColor: {r: 0.50980395, g: 0.36078432, b: 0.21960786, a: 1}
+  chessBoardCellPrefab: {fileID: 3096388061427565404, guid: da1382a444629734789b279ac128d70e, type: 3}
+  chessPiecePrefab: {fileID: 6531847066447449332, guid: 8cc55c3dcca5eae4297a3279a6364d0c, type: 3}
 --- !u!114 &4591157918827137348
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66,10 +70,10 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
-  m_StartCorner: 0
+  m_ChildAlignment: 4
+  m_StartCorner: 2
   m_StartAxis: 0
-  m_CellSize: {x: 50, y: 50}
+  m_CellSize: {x: 60, y: 60}
   m_Spacing: {x: 0, y: 0}
   m_Constraint: 1
   m_ConstraintCount: 8

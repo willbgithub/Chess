@@ -21,6 +21,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aaa735d58c905604eb5a87ccd805a4a1, type: 2}
   - {fileID: 11400000, guid: c24dfb55511c67e448d3717600980321, type: 2}
   - {fileID: 11400000, guid: 0dc442065b84f014cb251871e35cd0d3, type: 2}
-  _whiteSprite: {fileID: 0}
-  _blackSprite: {fileID: 0}
+  _whiteSprite: {fileID: 21300000, guid: 3cdfe448d606e5246a0da4134b4a697e, type: 3}
+  _blackSprite: {fileID: 21300000, guid: ee2ce6a202583ba44acf233983e46ee4, type: 3}
   _pieceName: Queen

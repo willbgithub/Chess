@@ -15,9 +15,10 @@ public class ChessBoard
     static ChessPieceDefinition kingDefinition;
 
     // Constructor
-    public ChessBoard()
+    public ChessBoard(ChessBoardPrefab parent)
     {
         Debug.Log("ChessBoard: Constructor");
+        this.parent = parent;
         InitializeDefinitions();
         SetUpBoard();
     }
@@ -388,26 +389,34 @@ public class ChessBoard
         {
             if (column == 0 || column == 7)
             {
-                board[column, 0] = new ChessPiece(rookDefinition, TEAM.WHITE);
-                board[column, 7] = new ChessPiece(rookDefinition, TEAM.BLACK);
+                PlacePiece(column, 0, new ChessPiece(rookDefinition, TEAM.WHITE));
+                PlacePiece(column, 7, new ChessPiece(rookDefinition, TEAM.BLACK));
             }
             else if (column == 1 || column == 6)
             {
-                board[column, 0] = new ChessPiece(knightDefinition, TEAM.WHITE);
-                board[column, 7] = new ChessPiece(knightDefinition, TEAM.BLACK);
+                PlacePiece(column, 0, new ChessPiece(knightDefinition, TEAM.WHITE));
+                PlacePiece(column, 7, new ChessPiece(knightDefinition, TEAM.BLACK));
             }
             else if (column == 2 || column == 5)
             {
-                board[column, 0] = new ChessPiece(bishopDefinition, TEAM.WHITE);
-                board[column, 7] = new ChessPiece(bishopDefinition, TEAM.BLACK);
+                PlacePiece(column, 0, new ChessPiece(bishopDefinition, TEAM.WHITE));
+                PlacePiece(column, 7, new ChessPiece(bishopDefinition, TEAM.BLACK));
             }
-            board[column, 1] = new ChessPiece(pawnDefinition, TEAM.WHITE);
-            board[column, 6] = new ChessPiece(pawnDefinition, TEAM.BLACK);
+            PlacePiece(column, 1, new ChessPiece(pawnDefinition, TEAM.WHITE));
+            PlacePiece(column, 6, new ChessPiece(pawnDefinition, TEAM.BLACK));
         }
-        board[3, 0] = new ChessPiece(queenDefinition, TEAM.WHITE);
-        board[3, 7] = new ChessPiece(queenDefinition, TEAM.BLACK);
-        board[4, 0] = new ChessPiece(kingDefinition, TEAM.WHITE);
-        board[4, 7] = new ChessPiece(kingDefinition, TEAM.BLACK);
+        PlacePiece(3, 0, new ChessPiece(queenDefinition, TEAM.WHITE));
+        PlacePiece(3, 7, new ChessPiece(queenDefinition, TEAM.BLACK));
+        PlacePiece(4, 0, new ChessPiece(kingDefinition, TEAM.WHITE));
+        PlacePiece(4, 7, new ChessPiece(kingDefinition, TEAM.BLACK));
+    }
+    void PlacePiece(int x, int y, ChessPiece chessPiece)
+    {
+        board[x, y] = chessPiece;
+        if (!parent.IsUnityNull())
+        {
+            parent.OnPlacePiece(x, y, chessPiece);
+        }
     }
     void InitializeDefinitions()
     {
@@ -419,10 +428,16 @@ public class ChessBoard
         queenDefinition = Resources.Load("ChessPieceDefinitions/QueenDefinition") as ChessPieceDefinition;
         kingDefinition = Resources.Load("ChessPieceDefinitions/KingDefinition") as ChessPieceDefinition;
     }
-    
-    
+
+
 
     // Data
+    [SerializeField] ChessBoardPrefab _parent;
+    public ChessBoardPrefab parent
+    {
+        get { return _parent; }
+        set { _parent = value; }
+    }
     [SerializeField] ChessPiece[,] _board;
     public ChessPiece[,] board
     {

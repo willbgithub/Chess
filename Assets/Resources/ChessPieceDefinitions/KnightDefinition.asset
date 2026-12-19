@@ -21,6 +21,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b80cec815f7e22b4ea75d75b3757a8fb, type: 2}
   - {fileID: 11400000, guid: bea3a3341f9704c459f4d5eebef6e480, type: 2}
   - {fileID: 11400000, guid: 7db8a94a42880b740a8e7c16596a289c, type: 2}
-  _whiteSprite: {fileID: 0}
-  _blackSprite: {fileID: 0}
+  _whiteSprite: {fileID: 21300000, guid: ca783447623068249b4572ede428e786, type: 3}
+  _blackSprite: {fileID: 21300000, guid: 8d3ec053f3b54074387c6330b8d09212, type: 3}
   _pieceName: Knight

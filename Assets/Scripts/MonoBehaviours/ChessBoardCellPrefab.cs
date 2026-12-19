@@ -19,7 +19,13 @@ public class ChessBoardCellPrefab : MonoBehaviour
             dot.SetActive(!value.IsUnityNull());
         }
     }
-    void Initialize(int x, int y)
+    public void SetColors(Color primaryColor, Color secondaryColor)
+    {
+        background.color = primaryColor;
+        letterLabel.color = secondaryColor;
+        numberLabel.color = secondaryColor;
+    }
+    public void Initialize(int x, int y)
     {
         // Set name
         name = $"({x}, {y})";
@@ -27,7 +33,7 @@ public class ChessBoardCellPrefab : MonoBehaviour
         // Set labels
         if (x == 0)
         {
-            numberLabel.text = y.ToString();
+            numberLabel.text = $"{y+1}";
         }
         else
         {
@@ -35,20 +41,22 @@ public class ChessBoardCellPrefab : MonoBehaviour
         }
         if (y == 0)
         {
-            numberLabel.text = ((char)(x + 'a')).ToString();
+            letterLabel.text = ((char)(x + 'a')).ToString();
         }
         else
         {
-            numberLabel.text = "";
+            letterLabel.text = "";
         }
+
+        assignedMove = null;
     }
     void Awake()
     {
-        Debug.Log("ChessBoardCellPrefab: Awake()");
+        //Debug.Log("ChessBoardCellPrefab: Awake()");
     }
     void Start()
     {
-        Debug.Log("ChessBoardCellPrefab: Start()");
+        //Debug.Log("ChessBoardCellPrefab: Start()");
     }
     void Update()
     {
