@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137332be29ae5474dbcec3c68c3ddeea, type: 3}
+  m_Name: KingDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::ChessPieceDefinition
+  _moveDefinitions:
+  - {fileID: 11400000, guid: eee978b3631b13d4bb2cf78a6678f0a5, type: 2}
+  - {fileID: 11400000, guid: b061e26a2ea9f7343918df85eaa556ae, type: 2}
+  - {fileID: 11400000, guid: 9adb1ca81aa78744c96738bb683ef9cb, type: 2}
+  - {fileID: 11400000, guid: efef7dde2994c6f4db9edbfd6ba9a9f1, type: 2}
+  - {fileID: 11400000, guid: a68e3cf81876ff24ab6fbdab1f5a7d60, type: 2}
+  - {fileID: 11400000, guid: d904d105eeb2b8045a8f022d0717e146, type: 2}
+  - {fileID: 11400000, guid: 24150038ace2cbe4c817401810cc0891, type: 2}
+  - {fileID: 11400000, guid: 9e5c0c429ce880e4494ed800104bcff9, type: 2}
+  _whiteSprite: {fileID: 0}
+  _blackSprite: {fileID: 0}
+  _pieceName: King
