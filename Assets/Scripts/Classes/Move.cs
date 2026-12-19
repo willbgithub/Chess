@@ -3,24 +3,24 @@ using UnityEngine;
 public class Move
 {
     // Constructor
-    public Move(ChessPiece chessPiece, Vector2Int targetCoordinate)
+    public Move(Vector2Int originCoordinate, Vector2Int targetCoordinate)
     {
-        this.chessPiece = chessPiece;
+        this.originCoordinate = originCoordinate;
         this.targetCoordinate = targetCoordinate;
     }
 
     // Functions
     public override string ToString()
     {
-        return $"Move: {chessPiece} to {targetCoordinate}";
+        return $"Move: {_originCoordinate} to {targetCoordinate}";
     }
 
     // Data
-    [SerializeField] ChessPiece _chessPiece;
-    public ChessPiece chessPiece
+    [SerializeField] Vector2Int _originCoordinate;
+    public Vector2Int originCoordinate
     {
-        get { return _chessPiece; }
-        set { _chessPiece = value; }
+        get { return _originCoordinate; }
+        set { _originCoordinate = value; }
     }
     [SerializeField] Vector2Int _targetCoordinate;
     public Vector2Int targetCoordinate

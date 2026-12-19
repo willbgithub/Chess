@@ -12,6 +12,12 @@ public class ChessPiece
         this.chessPieceDefinition = chessPieceDefinition;
         this.team = team;
     }
+    public ChessPiece(ChessPiece chessPiece)
+    {
+        Debug.Log($"ChessPiece: Copy Constructor({chessPiece})");
+        chessPieceDefinition = chessPiece.chessPieceDefinition;
+        team = chessPiece.team;
+    }
 
     // Functions
     public override string ToString()
