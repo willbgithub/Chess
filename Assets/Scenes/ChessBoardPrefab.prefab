@@ -49,10 +49,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2365ae4a0ea23ea43a115c049ccd54f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  chessBoard:
+    _parent: {fileID: 0}
+    _activeTeam: 0
   lightSquareColor: {r: 0.77647066, g: 0.6627451, b: 0.45882356, a: 1}
   darkSquareColor: {r: 0.50980395, g: 0.36078432, b: 0.21960786, a: 1}
   chessBoardCellPrefab: {fileID: 3096388061427565404, guid: da1382a444629734789b279ac128d70e, type: 3}
   chessPiecePrefab: {fileID: 6531847066447449332, guid: 8cc55c3dcca5eae4297a3279a6364d0c, type: 3}
+  _selectedPiece: {fileID: 0}
+  pawnDefinition: {fileID: 11400000, guid: ec9b284015d2e80448e8c585ddc842ad, type: 2}
+  knightDefinition: {fileID: 11400000, guid: 590988bd126c3224b87ead06eceeadaf, type: 2}
+  bishopDefinition: {fileID: 11400000, guid: 52410cd190b61314cbe8c8cbe5cba117, type: 2}
+  rookDefinition: {fileID: 11400000, guid: b8bc1dba7e446924bb1363d09ae43e6a, type: 2}
+  queenDefinition: {fileID: 11400000, guid: 0a8255dc9e7c78c4191919ab8e68e48a, type: 2}
+  kingDefinition: {fileID: 11400000, guid: 633d207e8d28be241a3d30b3d5941a29, type: 2}
 --- !u!114 &4591157918827137348
 MonoBehaviour:
   m_ObjectHideFlags: 0

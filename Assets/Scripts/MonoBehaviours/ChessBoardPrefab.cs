@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using static GameManager;
 
 public class ChessBoardPrefab : MonoBehaviour
 {
@@ -23,12 +24,24 @@ public class ChessBoardPrefab : MonoBehaviour
         set { _chessBoardCells = value; }
     }
 
+    [SerializeField] ChessPieceDefinition pawnDefinition;
+    [SerializeField] ChessPieceDefinition knightDefinition;
+    [SerializeField] ChessPieceDefinition bishopDefinition;
+    [SerializeField] ChessPieceDefinition rookDefinition;
+    [SerializeField] ChessPieceDefinition queenDefinition;
+    [SerializeField] ChessPieceDefinition kingDefinition;
+
     public void OnChessBoardCellClick(ChessBoardCellPrefab chessBoardCell)
     {
-        Debug.Log($"ChessBoardPrefab: OnChessBoardCellClick({chessBoardCell})");
+        //Debug.Log($"ChessBoardPrefab: OnChessBoardCellClick({chessBoardCell})");
         if (!chessBoardCell.assignedMove.IsUnityNull())
         {
             chessBoard.ExecuteMove(chessBoardCell.assignedMove);
+            return;
+        }
+        if (selectedPiece == chessBoardCell.chessPiece)
+        {
+            OnDeselect();
             return;
         }
         if (!selectedPiece.IsUnityNull())
@@ -46,7 +59,7 @@ public class ChessBoardPrefab : MonoBehaviour
     }
     public void OnExecuteMove(Move move)
     {
-        Debug.Log($"ChessBoardPrefab: OnExecuteMove({move})");
+        //Debug.Log($"ChessBoardPrefab: OnExecuteMove({move})");
         ChessBoardCellPrefab originCell = GetChessBoardCell(move.originCoordinate);
         ChessBoardCellPrefab targetCell = GetChessBoardCell(move.targetCoordinate);
         ChessPiecePrefab mover = move.mover.parent;
@@ -60,8 +73,12 @@ public class ChessBoardPrefab : MonoBehaviour
     }
     void OnDeselect()
     {
-        Debug.Log($"ChessBoardPrefab: OnDeselect()");
-        _selectedPiece = null;
+        //Debug.Log($"ChessBoardPrefab: OnDeselect()");
+        if (!selectedPiece.IsUnityNull())
+        {
+            selectedPiece.SetSelected(false);
+        }
+        selectedPiece = null;
         for (int row = 0; row < 8; row++)
         {
             for (int column = 0; column < 8; column++)
@@ -72,21 +89,15 @@ public class ChessBoardPrefab : MonoBehaviour
     }
     void OnSelect(ChessPiecePrefab chessPiece)
     {
-        Debug.Log($"ChessBoardPrefab: OnSelect({chessPiece})");
+        //Debug.Log($"ChessBoardPrefab: OnSelect({chessPiece})");
         selectedPiece = chessPiece;
+        selectedPiece.SetSelected(true);
         List<Move> legalMoves = chessBoard.GetLegalMoves(chessPiece.chessPiece);
         for (int i = 0; i < legalMoves.Count; i++)
         {
             Move move = legalMoves[i];
             chessBoardCells[move.targetCoordinate.x, move.targetCoordinate.y].assignedMove = move;
         }
-    }
-    public void OnPlacePiece(ChessPiece _chessPiece)
-    {
-        ChessBoardCellPrefab chessBoardCell = chessBoardCells[_chessPiece.coordinate.x, _chessPiece.coordinate.y];
-        ChessPiecePrefab chessPiece = Instantiate(chessPiecePrefab, chessBoardCell.transform);
-        chessPiece.Initialize(_chessPiece);
-        chessBoardCell.chessPiece = chessPiece;
     }
     void Initialize()
     {
@@ -113,10 +124,54 @@ public class ChessBoardPrefab : MonoBehaviour
         }
 
         chessBoard = new ChessBoard(this);
+
+        SetUpBoard();
+    }
+
+    void SetUpBoard()
+    {
+        Debug.Log("ChessBoardPrefab: SetUpBoard()");
+
+        for (int column = 0; column < 8; column++)
+        {
+            if (column == 0 || column == 7)
+            {
+                PlacePiece(new ChessPiece(rookDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(rookDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
+            }
+            else if (column == 1 || column == 6)
+            {
+                PlacePiece(new ChessPiece(knightDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(knightDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
+            }
+            else if (column == 2 || column == 5)
+            {
+                PlacePiece(new ChessPiece(bishopDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(bishopDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
+            }
+            PlacePiece(new ChessPiece(pawnDefinition, TEAM.WHITE, new Vector2Int(column, 1)));
+            PlacePiece(new ChessPiece(pawnDefinition, TEAM.BLACK, new Vector2Int(column, 6)));
+        }
+        PlacePiece(new ChessPiece(queenDefinition, TEAM.WHITE, new Vector2Int(3, 0)));
+        PlacePiece(new ChessPiece(queenDefinition, TEAM.BLACK, new Vector2Int(3, 7)));
+        PlacePiece(new ChessPiece(kingDefinition, TEAM.WHITE, new Vector2Int(4, 0)));
+        PlacePiece(new ChessPiece(kingDefinition, TEAM.BLACK, new Vector2Int(4, 7)));
+    }
+    void PlacePiece(ChessPiece _chessPiece)
+    {
+        ChessBoardCellPrefab chessBoardCell = chessBoardCells[_chessPiece.coordinate.x, _chessPiece.coordinate.y];
+        ChessPiecePrefab chessPiece = Instantiate(chessPiecePrefab, chessBoardCell.transform);
+        chessPiece.Initialize(_chessPiece);
+        chessBoardCell.chessPiece = chessPiece;
+        if (_chessPiece.parent.IsUnityNull())
+        {
+            Debug.LogError("Expected");
+        }
+        chessBoard.PlacePiece(_chessPiece);
     }
     void Awake()
     {
-        Debug.Log("ChessBoardPrefab: Awake()");
+        //Debug.Log("ChessBoardPrefab: Awake()");
     }
     void Start()
     {

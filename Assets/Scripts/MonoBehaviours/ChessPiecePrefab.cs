@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using static GameManager;
@@ -6,6 +7,7 @@ public class ChessPiecePrefab : MonoBehaviour
 {
     
     [SerializeField] Image image;
+    [SerializeField] GameObject selectedImage;
     [SerializeField] ChessPiece _chessPiece;
     public ChessPiece chessPiece
     {
@@ -28,7 +30,12 @@ public class ChessPiecePrefab : MonoBehaviour
     public void Initialize(ChessPiece chessPiece)
     {
         //Debug.Log($"ChessPiecePrefab: Initialize({chessPiece})");
-        this.chessPiece = new ChessPiece(chessPiece);
+        this.chessPiece = chessPiece;
+        SetSelected(false);
+    }
+    public void SetSelected(bool selected)
+    {
+        selectedImage.SetActive(selected);
     }
     public override string ToString()
     {

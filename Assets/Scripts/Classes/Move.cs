@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using Unity.VisualScripting;
 [Serializable]
 public class Move
 {
@@ -11,6 +12,17 @@ public class Move
         this.originCoordinate = originCoordinate;
         this.targetCoordinate = targetCoordinate;
     }
+    public Move(Move move)
+    {
+        mover = new ChessPiece(move.mover);
+        if (!move.target.IsUnityNull())
+        {
+            target = new ChessPiece(move.target);
+        }
+        originCoordinate = move.originCoordinate;
+        targetCoordinate = move.targetCoordinate;
+    }
+
 
     // Functions
     public override string ToString()
