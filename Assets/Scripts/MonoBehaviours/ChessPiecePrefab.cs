@@ -4,14 +4,17 @@ using static GameManager;
 
 public class ChessPiecePrefab : MonoBehaviour
 {
-    [SerializeField] ChessPiece _chessPiece;
+    
     [SerializeField] Image image;
+    [SerializeField] ChessPiece _chessPiece;
     public ChessPiece chessPiece
     {
         get { return _chessPiece; }
         set
         {
             _chessPiece = value;
+
+            value.parent = this;
 
             name = value.chessPieceDefinition.pieceName;
 
@@ -24,7 +27,7 @@ public class ChessPiecePrefab : MonoBehaviour
     }
     public void Initialize(ChessPiece chessPiece)
     {
-        Debug.Log($"ChessPiecePrefab: Initialize({chessPiece})");
+        //Debug.Log($"ChessPiecePrefab: Initialize({chessPiece})");
         this.chessPiece = new ChessPiece(chessPiece);
     }
     public override string ToString()

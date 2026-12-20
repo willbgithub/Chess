@@ -1,10 +1,13 @@
 using UnityEngine;
-
+using System;
+[Serializable]
 public class Move
 {
     // Constructor
-    public Move(Vector2Int originCoordinate, Vector2Int targetCoordinate)
+    public Move(ChessPiece mover, ChessPiece target, Vector2Int originCoordinate, Vector2Int targetCoordinate)
     {
+        this.mover = mover;
+        this.target = target;
         this.originCoordinate = originCoordinate;
         this.targetCoordinate = targetCoordinate;
     }
@@ -16,6 +19,18 @@ public class Move
     }
 
     // Data
+    [SerializeField] ChessPiece _mover;
+    public ChessPiece mover
+    {
+        get { return _mover; }
+        set { _mover = value; }
+    }
+    [SerializeField] ChessPiece _target;
+    public ChessPiece target
+    {
+        get { return _target; }
+        set { _target = value; }
+    }
     [SerializeField] Vector2Int _originCoordinate;
     public Vector2Int originCoordinate
     {

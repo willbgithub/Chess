@@ -9,6 +9,22 @@ public class ChessBoardCellPrefab : MonoBehaviour
     [SerializeField] GameObject dot;
     [SerializeField] TMP_Text letterLabel;
     [SerializeField] TMP_Text numberLabel;
+    [SerializeField] ChessPiecePrefab _chessPiece;
+    public ChessPiecePrefab chessPiece
+    {
+        get { return _chessPiece; }
+        set
+        {
+            _chessPiece = value;
+            if (value.IsUnityNull())
+            {
+                return;
+            }
+            value.transform.SetParent(transform);
+            value.transform.SetSiblingIndex(0);
+            value.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 0);
+        }
+    }
     [SerializeField] Move _assignedMove;
     public Move assignedMove
     {
@@ -19,15 +35,26 @@ public class ChessBoardCellPrefab : MonoBehaviour
             dot.SetActive(!value.IsUnityNull());
         }
     }
+    [SerializeField] ChessBoardPrefab _parent;
+    public ChessBoardPrefab parent
+    {
+        get { return _parent; }
+        set { _parent = value; }
+    }
+
+    public void OnPointerClick()
+    {
+        parent.OnChessBoardCellClick(this);
+    }
     public void SetColors(Color primaryColor, Color secondaryColor)
     {
         background.color = primaryColor;
         letterLabel.color = secondaryColor;
         numberLabel.color = secondaryColor;
     }
-    public void Initialize(int x, int y)
+    public void Initialize(ChessBoardPrefab parent, int x, int y)
     {
-        // Set name
+        this.parent = parent;
         name = $"({x}, {y})";
 
         // Set labels

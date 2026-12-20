@@ -4,6 +4,7 @@ using UnityEngine;
 using System;
 using static GameManager;
 using static UnityEngine.UI.Image;
+[Serializable]
 public class ChessBoard
 {
 
@@ -80,21 +81,23 @@ public class ChessBoard
     }
     public void ExecuteMove(Move move)
     {
-        Debug.Log($"ExecuteMove({move})");
+        Debug.Log($"ChessBoard: ExecuteMove({move})");
         Vector2Int coordinate = move.originCoordinate;
-        ChessPiece mover = GetChessPiece(move.originCoordinate);
         board[coordinate.x, coordinate.y] = null;
-        ChessPiece target = board[move.targetCoordinate.x, move.targetCoordinate.y];
-        if (!target.IsUnityNull())
+        if (!move.target.IsUnityNull())
         {
-            OnCapture(target);
+            OnCapture(move.target);
         }
-        board[move.targetCoordinate.x, move.targetCoordinate.y] = mover;
+        board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
+        move.mover.coordinate = move.targetCoordinate;
+        move.mover.moved = true;
         SwapTurn();
+        parent.OnExecuteMove(move);
     }
     void OnCapture(ChessPiece chessPiece)
     {
         Debug.Log($"OnCapture({chessPiece})");
+        parent.OnCapture(chessPiece);
     }
     // Returns whether the cell is targeted by an enemy piece
     public bool CellIsTargeted(Vector2Int observedCoordinate, TEAM victim)
@@ -197,11 +200,11 @@ public class ChessBoard
     }
     public List<Move> GetLegalMoves(ChessPiece chessPiece)
     {
-        Debug.Log($"ChessBoard: GetLegalMoves({chessPiece})");
+        //Debug.Log($"ChessBoard: GetLegalMoves({chessPiece})");
         List<Move> legalMoves = new List<Move>();
 
         int emergency = 200;
-        Vector2Int origin = GetCoordinate(chessPiece);
+        Vector2Int origin = chessPiece.coordinate;
 
         // For each move, determine if it is legal or not
         for (int i = 0; i < chessPiece.chessPieceDefinition.moveDefinitions.Count; i++)
@@ -220,13 +223,13 @@ public class ChessBoard
             if ((clearCoordinate.x != 0 || clearCoordinate.y != 0) && GetChessPiece(clearCoordinate + origin) != null)
             {
                 // Invalid move: Clear coordinate is occupied!
-                Debug.Log($"{moveDefinition}: Clear coordinate is occupied!");
+                //Debug.Log($"{moveDefinition}: Clear coordinate is occupied!");
                 continue;
             }
             if (chessPiece.moved && moveDefinition.firstMove)
             {
                 // Invalid move: Piece has moved already and the move disallows that!
-                Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
+                //Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
                 continue;
             }
 
@@ -237,7 +240,7 @@ public class ChessBoard
                 if (!IsValidCoordinate(coordinate))
                 {
                     // Invalid move: Coordinate is out of bounds!
-                    Debug.Log($"{moveDefinition}: Coordinate is out of bounds!");
+                    //Debug.Log($"{moveDefinition}: Coordinate is out of bounds!");
                     repeat = false;
                     continue;
                 }
@@ -249,14 +252,14 @@ public class ChessBoard
                     if (targetPiece.team == chessPiece.team)
                     {
                         // Invalid move: Target space is occupied by friendly piece!
-                        Debug.Log($"{moveDefinition}: Target space is occupied by friendly piece!");
+                        //Debug.Log($"{moveDefinition}: Target space is occupied by friendly piece!");
                         repeat = false;
                         continue;
                     }
                     else if (moveDefinition.captureMode == CAPTURE_MODE.NO_CAPTURE)
                     {
                         // Invalid move: Target space is occupied and cannot be captured!
-                        Debug.Log($"{moveDefinition}: Target space is occupied and cannot be captured!");
+                        //Debug.Log($"{moveDefinition}: Target space is occupied and cannot be captured!");
                         repeat = false;
                         continue;
                     }
@@ -269,14 +272,18 @@ public class ChessBoard
                 else if (moveDefinition.captureMode == CAPTURE_MODE.EXCLUSIVE_CAPTURE)
                 {
                     // Invalid move: Target space isn't occupied and is an exclusive capture!
-                    Debug.Log($"{moveDefinition}: Target space isn't occupied and is an exclusive capture!");
+                    //Debug.Log($"{moveDefinition}: Target space isn't occupied and is an exclusive capture!");
                     repeat = false;
                     continue;
                 }
-                Move move = new Move(origin, coordinate);
+                if (!targetPiece.IsUnityNull())
+                {
+                    Debug.Log($"targetPiece: {targetPiece}, targetPiece.parent: {targetPiece.parent}");
+                }
+                Move move = new Move(chessPiece, targetPiece, origin, coordinate);
                 // Add check for if it results in king danger
 
-                Debug.Log($"{moveDefinition}: Legal move!");
+                //Debug.Log($"{moveDefinition}: Legal move!");
                 legalMoves.Add(move);
 
                 coordinate += targetCoordinate;
@@ -290,28 +297,18 @@ public class ChessBoard
             Debug.LogError("ERROR: Infinite loop prevented!");
         }
 
-        Debug.Log($"ChessBoard: GetLegalMoves({chessPiece}) -> (next line)");
-        Debug.Log(ListToString(legalMoves));
+        Debug.Log($"ChessBoard: GetLegalMoves({chessPiece}) -> {ListToString(legalMoves)}");
         return legalMoves;
-    }
-    public Vector2Int GetCoordinate(ChessPiece chessPiece)
-    {
-        for (int row = 0; row < 8; row++)
-        {
-            for (int column = 0; column < 8; column++)
-            {
-                if (board[column, row] == chessPiece)
-                {
-                    return new Vector2Int(column, row);
-                }
-            }
-        }
-        Debug.LogError($"ERROR: Could not find {chessPiece}!"); 
-        return new Vector2Int(0, 0);
     }
     public ChessPiece GetChessPiece(Vector2Int coordinate)
     {
-        return board[coordinate.x, coordinate.y];
+        ChessPiece chessPiece = board[coordinate.x, coordinate.y];
+        Debug.Log($"ChessBoard: GetChessPiece({coordinate}) -> {chessPiece}");
+        if (!chessPiece.IsUnityNull() && chessPiece.parent.IsUnityNull())
+        {
+            Debug.LogError($"ERROR: {chessPiece}'s parent is null!");
+        }
+        return chessPiece;
     }
     void SwapTurn()
     {
@@ -389,34 +386,35 @@ public class ChessBoard
         {
             if (column == 0 || column == 7)
             {
-                PlacePiece(column, 0, new ChessPiece(rookDefinition, TEAM.WHITE));
-                PlacePiece(column, 7, new ChessPiece(rookDefinition, TEAM.BLACK));
+                PlacePiece(new ChessPiece(rookDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(rookDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
             }
             else if (column == 1 || column == 6)
             {
-                PlacePiece(column, 0, new ChessPiece(knightDefinition, TEAM.WHITE));
-                PlacePiece(column, 7, new ChessPiece(knightDefinition, TEAM.BLACK));
+                PlacePiece(new ChessPiece(knightDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(knightDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
             }
             else if (column == 2 || column == 5)
             {
-                PlacePiece(column, 0, new ChessPiece(bishopDefinition, TEAM.WHITE));
-                PlacePiece(column, 7, new ChessPiece(bishopDefinition, TEAM.BLACK));
+                PlacePiece(new ChessPiece(bishopDefinition, TEAM.WHITE, new Vector2Int(column, 0)));
+                PlacePiece(new ChessPiece(bishopDefinition, TEAM.BLACK, new Vector2Int(column, 7)));
             }
-            PlacePiece(column, 1, new ChessPiece(pawnDefinition, TEAM.WHITE));
-            PlacePiece(column, 6, new ChessPiece(pawnDefinition, TEAM.BLACK));
+            PlacePiece(new ChessPiece(pawnDefinition, TEAM.WHITE, new Vector2Int(column, 1)));
+            PlacePiece(new ChessPiece(pawnDefinition, TEAM.BLACK, new Vector2Int(column, 6)));
         }
-        PlacePiece(3, 0, new ChessPiece(queenDefinition, TEAM.WHITE));
-        PlacePiece(3, 7, new ChessPiece(queenDefinition, TEAM.BLACK));
-        PlacePiece(4, 0, new ChessPiece(kingDefinition, TEAM.WHITE));
-        PlacePiece(4, 7, new ChessPiece(kingDefinition, TEAM.BLACK));
+        PlacePiece(new ChessPiece(queenDefinition, TEAM.WHITE, new Vector2Int(3, 0)));
+        PlacePiece(new ChessPiece(queenDefinition, TEAM.BLACK, new Vector2Int(3, 7)));
+        PlacePiece(new ChessPiece(kingDefinition, TEAM.WHITE, new Vector2Int(4, 0)));
+        PlacePiece(new ChessPiece(kingDefinition, TEAM.BLACK, new Vector2Int(4, 7)));
     }
-    void PlacePiece(int x, int y, ChessPiece chessPiece)
+    void PlacePiece(ChessPiece chessPiece)
     {
-        board[x, y] = chessPiece;
+        Debug.Log($"ChessBoard: PlacePiece({chessPiece}) at {chessPiece.coordinate.x},{chessPiece.coordinate.y}");
         if (!parent.IsUnityNull())
         {
-            parent.OnPlacePiece(x, y, chessPiece);
+            parent.OnPlacePiece(chessPiece);
         }
+        board[chessPiece.coordinate.x, chessPiece.coordinate.y] = chessPiece;
     }
     void InitializeDefinitions()
     {
@@ -428,8 +426,6 @@ public class ChessBoard
         queenDefinition = Resources.Load("ChessPieceDefinitions/QueenDefinition") as ChessPieceDefinition;
         kingDefinition = Resources.Load("ChessPieceDefinitions/KingDefinition") as ChessPieceDefinition;
     }
-
-
 
     // Data
     [SerializeField] ChessBoardPrefab _parent;
