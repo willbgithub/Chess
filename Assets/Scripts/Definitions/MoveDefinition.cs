@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using static GameManager;
 
 [CreateAssetMenu(fileName = "MoveDefinition", menuName = "Scriptable Objects/MoveDefinition")]
@@ -9,10 +10,10 @@ public class MoveDefinition : ScriptableObject
     public Vector2Int targetCoordinate
     { get { return _targetCoordinate; } }
 
-    // Coordinate that must be clear in order to execute this move. If (0,0), ignore
-    [SerializeField] Vector2Int _clearCoordinate;
-    public Vector2Int clearCoordinate
-    { get { return _clearCoordinate; } }
+    // Coordinates that must be clear in order to execute this move
+    [SerializeField] List<Vector2Int> _clearCoordinates;
+    public List<Vector2Int> clearCoordinates
+    { get { return _clearCoordinates; } }
 
     // NO_CAPTURE           Move cannot capture pieces      (Pawn forward)
     // CAPTURE              Move can capture pieces
@@ -33,7 +34,7 @@ public class MoveDefinition : ScriptableObject
 
     [SerializeField] bool _castle;
     public bool castle
-    { get { return _enPassant; } }
+    { get { return _castle; } }
 
     [SerializeField] bool _enPassant;
     public bool enPassant

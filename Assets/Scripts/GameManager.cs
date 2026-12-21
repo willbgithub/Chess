@@ -9,6 +9,15 @@ public class GameManager : MonoBehaviour
     public enum CAPTURE_MODE { NO_CAPTURE, CAPTURE, EXCLUSIVE_CAPTURE };
     public enum TEAM { WHITE, BLACK };
 
+    public static List<Vector2Int> Clone(List<Vector2Int> original)
+    {
+        List<Vector2Int> copy = new List<Vector2Int>();
+        for (int i = 0; i < original.Count; i++)
+        {
+            copy.Add(original[i]);
+        }
+        return copy;
+    }
     public static bool IsValidCoordinate(Vector2Int coordinate)
     {
         return coordinate.x >= 0 && coordinate.x < 8 && coordinate.y >= 0 && coordinate.y < 8;

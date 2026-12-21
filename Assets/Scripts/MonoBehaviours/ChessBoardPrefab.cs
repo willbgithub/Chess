@@ -64,11 +64,39 @@ public class ChessBoardPrefab : MonoBehaviour
     public void OnExecuteMove(Move move)
     {
         //Debug.Log($"ChessBoardPrefab: OnExecuteMove({move})");
-        ChessBoardCellPrefab originCell = GetChessBoardCell(move.originCoordinate);
-        ChessBoardCellPrefab targetCell = GetChessBoardCell(move.targetCoordinate);
-        ChessPiecePrefab mover = move.mover.parent;
-        originCell.chessPiece = null;
-        targetCell.chessPiece = mover;
+        if (move.moveDefinition.castle)
+        {
+            // Move king
+            ChessBoardCellPrefab kingOriginCell = GetChessBoardCell(move.originCoordinate);
+            ChessBoardCellPrefab newKingCell = GetChessBoardCell(move.targetCoordinate);
+            ChessPiecePrefab king = move.mover.parent;
+            kingOriginCell.chessPiece = null;
+            newKingCell.chessPiece = king;
+
+            // Move rook
+            Vector2Int rookOrigin = new Vector2Int(7, move.originCoordinate.y);
+            if (move.targetCoordinate.x == 2)
+            {
+                rookOrigin.x = 0;
+            }
+            ChessBoardCellPrefab rookOriginCell = GetChessBoardCell(rookOrigin);
+            ChessBoardCellPrefab newRookCell = GetChessBoardCell(move.target.coordinate);
+            ChessPiecePrefab rook = move.target.parent;
+            rookOriginCell.chessPiece = null;
+            newRookCell.chessPiece = rook;
+        }
+        else if (move.moveDefinition.enPassant)
+        {
+
+        }
+        else
+        {
+            ChessBoardCellPrefab originCell = GetChessBoardCell(move.originCoordinate);
+            ChessBoardCellPrefab targetCell = GetChessBoardCell(move.targetCoordinate);
+            ChessPiecePrefab mover = move.mover.parent;
+            originCell.chessPiece = null;
+            targetCell.chessPiece = mover;
+        }
         OnDeselect();
     }
     public ChessBoardCellPrefab GetChessBoardCell(Vector2Int coordinate)

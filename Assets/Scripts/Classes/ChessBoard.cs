@@ -47,7 +47,7 @@ public class ChessBoard
     public bool KingIsSafe(TEAM team)
     {
         bool safe = !CellIsTargeted(GetKing(team), team);
-        Debug.Log($"ChessBoard: KingIsSafe({team}) -> {safe}");
+        //Debug.Log($"ChessBoard: KingIsSafe({team}) -> {safe}");
         return safe;
     }
     // Returns position of king
@@ -90,16 +90,46 @@ public class ChessBoard
     public void ExecuteMove(Move move)
     {
         //Debug.Log($"ChessBoard: ExecuteMove({move})");
-        Vector2Int coordinate = move.originCoordinate;
-        board[coordinate.x, coordinate.y] = null;
-        if (!move.target.IsUnityNull())
+        if (move.moveDefinition.castle)
         {
-            OnCapture(move.target);
+            // Move king 2 spaces towards rook
+            Vector2Int kingPosition = new Vector2Int(2, 0);
+            Vector2Int rookPosition = new Vector2Int(1, 0);
+            Vector2Int rookOrigin = new Vector2Int(7, move.originCoordinate.y);
+            if (move.targetCoordinate.x == 2)
+            {
+                kingPosition.x = -2;
+                rookPosition.x = -1;
+                rookOrigin.x = 0;
+            }
+            kingPosition += move.mover.coordinate;
+            board[move.originCoordinate.x, move.originCoordinate.y] = null;
+            board[kingPosition.x, kingPosition.y] = move.mover;
+            move.mover.coordinate = kingPosition;
+
+            // Move rook to the left/right of the king's origin coordinate
+            rookPosition += move.originCoordinate;
+            board[rookOrigin.x, rookOrigin.y] = null;
+            board[rookPosition.x, rookPosition.y] = move.target;
+            move.target.moved = true;
+            move.target.coordinate = rookPosition;
         }
-        board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
-        move.mover.coordinate = move.targetCoordinate;
+        else if (move.moveDefinition.enPassant)
+        {
+
+        }
+        else
+        {
+            board[move.originCoordinate.x, move.originCoordinate.y] = null;
+            if (!move.target.IsUnityNull())
+            {
+                OnCapture(move.target);
+            }
+            board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
+            move.mover.coordinate = move.targetCoordinate;
+        }
         move.mover.moved = true;
-        
+
         if (!parent.IsUnityNull())
         {
             parent.OnExecuteMove(move);
@@ -129,7 +159,7 @@ public class ChessBoard
                 {
                     continue;
                 }
-                Debug.Log($"ChessBoard: HasLegalMoves({team}) -> true");
+                //Debug.Log($"ChessBoard: HasLegalMoves({team}) -> true");
                 return true;
             }
         }
@@ -172,25 +202,31 @@ public class ChessBoard
                     continue;
                 }
                 // This is an enemy piece
-                // For each move it has, check if it targets the coordinate cell and is an attack, and is legal
+                // For each move it has, check if it targets the coordinate cell and is an attack, and is legal (ignoring king safety)
                 Vector2Int origin = new Vector2Int(column, row);
                 for (int i = 0; i < chessPiece.chessPieceDefinition.moveDefinitions.Count; i++)
                 {
                     MoveDefinition moveDefinition = chessPiece.chessPieceDefinition.moveDefinitions[i];
 
-                    Vector2Int clearCoordinate = moveDefinition.clearCoordinate;
+                    List<Vector2Int> clearCoordinates = Clone(moveDefinition.clearCoordinates);
                     Vector2Int targetCoordinate = moveDefinition.targetCoordinate;
                     if (chessPiece.team == TEAM.BLACK)
                     {
                         // Black has mirrored target coordinates
                         targetCoordinate.y = -targetCoordinate.y;
-                        clearCoordinate.y = -clearCoordinate.y;
+                        for (int j = 0; j < clearCoordinates.Count; j++)
+                        {
+                            clearCoordinates[j] = new Vector2Int(clearCoordinates[j].x, -clearCoordinates[j].y);
+                        }
                     }
-                    if ((clearCoordinate.x != 0 || clearCoordinate.y != 0) && GetChessPiece(clearCoordinate + origin) != null)
+                    for (int j = 0; j < clearCoordinates.Count; j++)
                     {
-                        // Invalid move: Clear coordinate is occupied!
-                        //Debug.Log($"{moveDefinition}: Clear coordinate is occupied!");
-                        continue;
+                        if (GetChessPiece(clearCoordinates[j] + chessPiece.coordinate) != null)
+                        {
+                            // Invalid move: Clear coordinate is occupied!
+                            //Debug.Log($"{moveDefinition}: Clear coordinate is occupied!");
+                            continue;
+                        }
                     }
                     if (chessPiece.moved && moveDefinition.firstMove)
                     {
@@ -235,7 +271,7 @@ public class ChessBoard
                         // Observed cell is indeed targeted by this very move!
                         //Debug.Log($"{moveDefinition}: Observed cell is indeed targeted by this very move!");
                         //Debug.Log($"Let's break it down!!! There's a {chessPiece.chessPieceDefinition.pieceName} on {origin}");
-                        Debug.Log($"CellIsTargeted({observedCoordinate}) -> true");
+                        //Debug.Log($"CellIsTargeted({observedCoordinate}) -> true");
                         return true;
 
                     } while (repeat && emergency-- > 0);
@@ -247,7 +283,7 @@ public class ChessBoard
                 }
             }
         }
-        Debug.Log($"CellIsTargeted({observedCoordinate}) -> false");
+        //Debug.Log($"CellIsTargeted({observedCoordinate}) -> false");
         return false;
     }
     public List<Move> GetLegalMoves(ChessPiece chessPiece)
@@ -255,102 +291,154 @@ public class ChessBoard
         //Debug.Log($"ChessBoard: GetLegalMoves({chessPiece})");
         List<Move> legalMoves = new List<Move>();
 
-        int emergency = 200;
-        Vector2Int origin = chessPiece.coordinate;
-
-        // For each move, determine if it is legal or not
+        // For each move definition, add its legal moves
         for (int i = 0; i < chessPiece.chessPieceDefinition.moveDefinitions.Count; i++)
         {
             MoveDefinition moveDefinition = chessPiece.chessPieceDefinition.moveDefinitions[i];
-
-            Vector2Int clearCoordinate = moveDefinition.clearCoordinate;
-            Vector2Int targetCoordinate = moveDefinition.targetCoordinate;
-            if (chessPiece.team == TEAM.BLACK)
-            {
-                // Black has mirrored target coordinates
-                targetCoordinate.y = -targetCoordinate.y;
-                clearCoordinate.y = -clearCoordinate.y;
-            }
-
-            if ((clearCoordinate.x != 0 || clearCoordinate.y != 0) && GetChessPiece(clearCoordinate + origin) != null)
-            {
-                // Invalid move: Clear coordinate is occupied!
-                //Debug.Log($"{moveDefinition}: Clear coordinate is occupied!");
-                continue;
-            }
-            if (chessPiece.moved && moveDefinition.firstMove)
-            {
-                // Invalid move: Piece has moved already and the move disallows that!
-                //Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
-                continue;
-            }
-
-            bool repeat = moveDefinition.repeat;
-            Vector2Int coordinate = origin + targetCoordinate;
-            do
-            {
-                if (!IsValidCoordinate(coordinate))
-                {
-                    // Invalid move: Coordinate is out of bounds!
-                    //Debug.Log($"{moveDefinition}: Coordinate is out of bounds!");
-                    repeat = false;
-                    continue;
-                }
-
-                ChessPiece targetPiece = GetChessPiece(coordinate);
-
-                if (!targetPiece.IsUnityNull())
-                {
-                    if (targetPiece.team == chessPiece.team)
-                    {
-                        // Invalid move: Target space is occupied by friendly piece!
-                        //Debug.Log($"{moveDefinition}: Target space is occupied by friendly piece!");
-                        repeat = false;
-                        continue;
-                    }
-                    else if (moveDefinition.captureMode == CAPTURE_MODE.NO_CAPTURE)
-                    {
-                        // Invalid move: Target space is occupied and cannot be captured!
-                        //Debug.Log($"{moveDefinition}: Target space is occupied and cannot be captured!");
-                        repeat = false;
-                        continue;
-                    }
-                    else if (moveDefinition.captureMode != CAPTURE_MODE.NO_CAPTURE)
-                    {
-                        // This move will capture a piece, so don't repeat it anymore
-                        repeat = false;
-                    }
-                }
-                else if (moveDefinition.captureMode == CAPTURE_MODE.EXCLUSIVE_CAPTURE)
-                {
-                    // Invalid move: Target space isn't occupied and is an exclusive capture!
-                    //Debug.Log($"{moveDefinition}: Target space isn't occupied and is an exclusive capture!");
-                    repeat = false;
-                    continue;
-                }
-                Move move = new Move(chessPiece, targetPiece, origin, coordinate);
-                
-                if (!KeepsKingSafe(move))
-                {
-                    // Invalid move: This move doesn't keep the king safe!
-                    //Debug.Log($"{moveDefinition}: This move doesn't keep the king safe!");
-                    coordinate += targetCoordinate;
-                    continue;
-                }
-
-                //Debug.Log($"{moveDefinition}: Legal move!");
-                legalMoves.Add(move);
-
-                coordinate += targetCoordinate;
-
-            } while (repeat && emergency-- > 0);
-        }
-        if (emergency <= 0)
-        {
-            Debug.LogError("ERROR: Infinite loop prevented!");
+            legalMoves.AddRange(GetLegalMoves(chessPiece, moveDefinition));
         }
 
         //Debug.Log($"ChessBoard: GetLegalMoves({chessPiece}) -> {ListToString(legalMoves)}");
+        return legalMoves;
+    }
+    List<Move> GetLegalMoves(ChessPiece mover, MoveDefinition moveDefinition)
+    {
+        int emergency = 200;
+        List<Move> legalMoves = new List<Move>();
+        List<Vector2Int> clearCoordinates = Clone(moveDefinition.clearCoordinates);
+        Vector2Int targetCoordinate = moveDefinition.targetCoordinate;
+        if (mover.team == TEAM.BLACK)
+        {
+            // Black has mirrored target coordinates
+            targetCoordinate.y = -targetCoordinate.y;
+            for (int i = 0; i < clearCoordinates.Count; i++)
+            {
+                clearCoordinates[i] = new Vector2Int(clearCoordinates[i].x, -clearCoordinates[i].y);
+            }
+        }
+        for (int i = 0; i < clearCoordinates.Count; i++)
+        {
+            if (GetChessPiece(clearCoordinates[i] + mover.coordinate) != null)
+            {
+                // Invalid move: Clear coordinate is occupied!
+                //Debug.Log($"{moveDefinition}: Clear coordinate {clearCoordinates[i] + mover.coordinate} is occupied!");
+                return legalMoves;
+            }
+        }
+        if (mover.moved && moveDefinition.firstMove)
+        {
+            // Invalid move: Piece has moved already and the move disallows that!
+            //Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
+            return legalMoves;
+        }
+
+        Vector2Int coordinate = mover.coordinate + targetCoordinate;
+
+        bool repeat = moveDefinition.repeat;
+        
+        do
+        {
+            if (!IsValidCoordinate(coordinate))
+            {
+                // Invalid move: Coordinate is out of bounds!
+                //Debug.Log($"{moveDefinition}: Coordinate is out of bounds!");
+                repeat = false;
+                continue;
+            }
+
+            ChessPiece targetPiece = GetChessPiece(coordinate);
+
+            if (!targetPiece.IsUnityNull())
+            {
+                if (targetPiece.team == mover.team)
+                {
+                    if (moveDefinition.castle)
+                    {
+                        if (targetPiece.moved)
+                        {
+                            // Invalid move: Rook has moved!
+                            //Debug.Log($"{moveDefinition}: Rook has moved!");
+                            continue;
+                        }
+                        // Squares between are not threatened
+                        bool safe = true;
+                        for (int i = 0; i < clearCoordinates.Count; i++)
+                        {
+                            if (!CellIsTargeted(clearCoordinates[i] + mover.coordinate, mover.team) || clearCoordinates[i].x == -3)
+                            {
+                                continue;
+                            }
+                            safe = false;
+                            break;
+                        }
+                        if (!safe)
+                        {
+                            // Invalid move: King would pass through a check!
+                            //Debug.Log($"{moveDefinition}: King would pass through a check!");
+                            continue;
+                        }
+                        // King is not in check
+                        if (CellIsTargeted(mover.coordinate, mover.team))
+                        {
+                            // Invalid move: King is in check!
+                            //Debug.Log($"{moveDefinition}: King is in check!");
+                            continue;
+
+                        }
+                        //Debug.Log($"{moveDefinition}: Legal move!");
+                        Vector2Int kingTargetCoordinate = mover.coordinate + new Vector2Int(2,0);
+                        if (moveDefinition.targetCoordinate.x < 0)
+                        {
+                            kingTargetCoordinate.x -= 4;
+                        }
+                        legalMoves.Add(new Move(moveDefinition, mover, targetPiece, mover.coordinate, kingTargetCoordinate));
+                        continue;
+                    }
+                    else
+                    {
+                        // Invalid move: Target space is occupied by friendly piece!
+                        //Debug.Log($"{moveDefinition}: Target space is occupied by friendly piece!");
+                        //Debug.Log($"Yes... {moveDefinition}, the move that is NOT castling. The move with {moveDefinition.castle} set to false. yes. that one.");
+                        repeat = false;
+                        continue;
+                    }
+                }
+                else if (moveDefinition.captureMode == CAPTURE_MODE.NO_CAPTURE)
+                {
+                    // Invalid move: Target space is occupied and cannot be captured!
+                    //Debug.Log($"{moveDefinition}: Target space is occupied and cannot be captured!");
+                    repeat = false;
+                    continue;
+                }
+                else if (moveDefinition.captureMode != CAPTURE_MODE.NO_CAPTURE)
+                {
+                    // This move will capture a piece, so don't repeat it anymore
+                    repeat = false;
+                }
+            }
+            else if (moveDefinition.captureMode == CAPTURE_MODE.EXCLUSIVE_CAPTURE)
+            {
+                // Invalid move: Target space isn't occupied and is an exclusive capture!
+                //Debug.Log($"{moveDefinition}: Target space isn't occupied and is an exclusive capture!");
+                repeat = false;
+                continue;
+            }
+            Move move = new Move(moveDefinition, mover, targetPiece, mover.coordinate, coordinate);
+
+            if (!KeepsKingSafe(move))
+            {
+                // Invalid move: This move doesn't keep the king safe!
+                //Debug.Log($"{moveDefinition}: This move doesn't keep the king safe!");
+                coordinate += targetCoordinate;
+                continue;
+            }
+
+            //Debug.Log($"{moveDefinition}: Legal move!");
+            legalMoves.Add(move);
+
+            coordinate += targetCoordinate;
+
+        } while (repeat && emergency-- > 0);
         return legalMoves;
     }
     public ChessPiece GetChessPiece(Vector2Int coordinate)

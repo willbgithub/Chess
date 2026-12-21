@@ -5,8 +5,9 @@ using Unity.VisualScripting;
 public class Move
 {
     // Constructor
-    public Move(ChessPiece mover, ChessPiece target, Vector2Int originCoordinate, Vector2Int targetCoordinate)
+    public Move(MoveDefinition moveDefinition, ChessPiece mover, ChessPiece target, Vector2Int originCoordinate, Vector2Int targetCoordinate)
     {
+        this.moveDefinition = moveDefinition;
         this.mover = mover;
         this.target = target;
         this.originCoordinate = originCoordinate;
@@ -31,6 +32,12 @@ public class Move
     }
 
     // Data
+    [SerializeField] MoveDefinition _moveDefinition;
+    public MoveDefinition moveDefinition
+    {
+        get { return _moveDefinition; }
+        set { _moveDefinition = value; }
+    }
     [SerializeField] ChessPiece _mover;
     public ChessPiece mover
     {
