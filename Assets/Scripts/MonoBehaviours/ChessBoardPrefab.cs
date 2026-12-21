@@ -34,6 +34,10 @@ public class ChessBoardPrefab : MonoBehaviour
     public void OnChessBoardCellClick(ChessBoardCellPrefab chessBoardCell)
     {
         //Debug.Log($"ChessBoardPrefab: OnChessBoardCellClick({chessBoardCell})");
+        if (chessBoard.gameOver)
+        {
+            return;
+        }
         if (!chessBoardCell.assignedMove.IsUnityNull())
         {
             chessBoard.ExecuteMove(chessBoardCell.assignedMove);
@@ -48,7 +52,7 @@ public class ChessBoardPrefab : MonoBehaviour
         {
             OnDeselect();
         }
-        if (!chessBoardCell.chessPiece.IsUnityNull())
+        if (!chessBoardCell.chessPiece.IsUnityNull() && chessBoardCell.chessPiece.chessPiece.team == chessBoard.activeTeam)
         {
             OnSelect(chessBoardCell.chessPiece);
         }

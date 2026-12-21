@@ -38,7 +38,7 @@ public class ChessBoard
     public bool KeepsKingSafe(Move move)
     {
         ChessBoard clone = new ChessBoard(this);
-        clone.ExecuteMove(new Move(move));
+        clone.ExecuteMoveShallow(new Move(move));
         bool safe = clone.KingIsSafe(move.mover.team);
         //Debug.Log($"ChessBoard: KeepsKingSafe({move}) -> {safe}");
         return safe;
@@ -47,7 +47,7 @@ public class ChessBoard
     public bool KingIsSafe(TEAM team)
     {
         bool safe = !CellIsTargeted(GetKing(team), team);
-        //Debug.Log($"ChessBoard: KingIsSafe({team}) -> {safe}");
+        Debug.Log($"ChessBoard: KingIsSafe({team}) -> {safe}");
         return safe;
     }
     // Returns position of king
@@ -70,6 +70,23 @@ public class ChessBoard
         Debug.LogError("ERROR: Could not find king!");
         return new Vector2Int(-1, -1);
     }
+
+    // Execute a move without checking for checkmate/stalemate. Used for clone boards that exist to test one move
+    void ExecuteMoveShallow(Move move)
+    {
+        //Debug.Log($"ChessBoard: ExecuteMove({move})");
+        Vector2Int coordinate = move.originCoordinate;
+        board[coordinate.x, coordinate.y] = null;
+        if (!move.target.IsUnityNull())
+        {
+            OnCapture(move.target);
+        }
+        board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
+        move.mover.coordinate = move.targetCoordinate;
+        move.mover.moved = true;
+
+        SwapTurn();
+    }
     public void ExecuteMove(Move move)
     {
         //Debug.Log($"ChessBoard: ExecuteMove({move})");
@@ -82,12 +99,52 @@ public class ChessBoard
         board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
         move.mover.coordinate = move.targetCoordinate;
         move.mover.moved = true;
-        SwapTurn();
+        
         if (!parent.IsUnityNull())
         {
             parent.OnExecuteMove(move);
         }
-        
+
+        SwapTurn();
+
+        if (!HasLegalMoves(activeTeam))
+        {
+            if (KingIsSafe(activeTeam))
+            {
+                OnStalemate();
+                return;
+            }
+            OnCheckmated(activeTeam);
+            return;
+        }
+    }
+    bool HasLegalMoves(TEAM team)
+    {
+        for (int row = 0; row < 8; row++)
+        {
+            for (int column = 0; column < 8; column++)
+            {
+                ChessPiece chessPiece = board[column, row];
+                if (chessPiece.IsUnityNull() || chessPiece.team != team || GetLegalMoves(chessPiece).Count == 0)
+                {
+                    continue;
+                }
+                Debug.Log($"ChessBoard: HasLegalMoves({team}) -> true");
+                return true;
+            }
+        }
+        Debug.Log($"ChessBoard: HasLegalMoves({team}) -> false");
+        return false;
+    }
+    void OnCheckmated(TEAM team)
+    {
+        Debug.Log($"ChessBoard: OnCheckmated({team})");
+        gameOver = true;
+    }
+    void OnStalemate()
+    {
+        Debug.Log($"ChessBoard: OnStalemate()");
+        gameOver = true;
     }
     void OnCapture(ChessPiece chessPiece)
     {
@@ -178,7 +235,7 @@ public class ChessBoard
                         // Observed cell is indeed targeted by this very move!
                         //Debug.Log($"{moveDefinition}: Observed cell is indeed targeted by this very move!");
                         //Debug.Log($"Let's break it down!!! There's a {chessPiece.chessPieceDefinition.pieceName} on {origin}");
-                        //Debug.Log($"CellIsTargeted({observedCoordinate}) -> true");
+                        Debug.Log($"CellIsTargeted({observedCoordinate}) -> true");
                         return true;
 
                     } while (repeat && emergency-- > 0);
@@ -190,7 +247,7 @@ public class ChessBoard
                 }
             }
         }
-        //Debug.Log($"CellIsTargeted({observedCoordinate}) -> false");
+        Debug.Log($"CellIsTargeted({observedCoordinate}) -> false");
         return false;
     }
     public List<Move> GetLegalMoves(ChessPiece chessPiece)
@@ -293,7 +350,7 @@ public class ChessBoard
             Debug.LogError("ERROR: Infinite loop prevented!");
         }
 
-        Debug.Log($"ChessBoard: GetLegalMoves({chessPiece}) -> {ListToString(legalMoves)}");
+        //Debug.Log($"ChessBoard: GetLegalMoves({chessPiece}) -> {ListToString(legalMoves)}");
         return legalMoves;
     }
     public ChessPiece GetChessPiece(Vector2Int coordinate)
@@ -350,5 +407,11 @@ public class ChessBoard
     {
         get { return _activeTeam; }
         set { _activeTeam = value; }
+    }
+    [SerializeField] bool _gameOver;
+    public bool gameOver
+    {
+        get { return _gameOver; }
+        set { _gameOver = value; }
     }
 }

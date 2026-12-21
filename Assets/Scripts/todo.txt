@@ -4,16 +4,14 @@
 // it's chess.
 
 CHANGELOG
-
-	- Set up board
-	- Basic moves
-	- Capturing
+	- Checkmate/Stalemate
+	- Turn system
 	- If a move results in your king being threatened, it is not legal
+	- Capturing
+	- Basic moves
+	- Set up board
 
 TODO
-	- Turn system
-	- Win/end condition
-		- If a turn starts, and the player has no legal moves, and their king is threatened, they have been checkmated. Otherwise, if they have no legal moves, it's a stalemate.
 	- Castling
 	- En Passant
 	- Try a "tag" system in which arbitrary pieces can be assigned a "noisy" tag that makes them make noise when moving or something
