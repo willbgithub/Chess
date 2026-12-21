@@ -14,11 +14,13 @@ public class ChessBoard
         Debug.Log("ChessBoard: Constructor");
         this.parent = parent;
         board = new ChessPiece[8, 8];
+        moveHistory = new List<Move>();
     }
     public ChessBoard(ChessBoard chessBoard)
     {
         //Debug.Log("ChessBoard: Copy Constructor");
         board = new ChessPiece[8, 8];
+        moveHistory = new List<Move>();
         for (int row = 0; row < 8; row++)
         {
             for (int column = 0; column < 8; column++)
@@ -90,6 +92,7 @@ public class ChessBoard
     public void ExecuteMove(Move move)
     {
         //Debug.Log($"ChessBoard: ExecuteMove({move})");
+        board[move.originCoordinate.x, move.originCoordinate.y] = null;
         if (move.moveDefinition.castle)
         {
             // Move king 2 spaces towards rook
@@ -103,7 +106,6 @@ public class ChessBoard
                 rookOrigin.x = 0;
             }
             kingPosition += move.mover.coordinate;
-            board[move.originCoordinate.x, move.originCoordinate.y] = null;
             board[kingPosition.x, kingPosition.y] = move.mover;
             move.mover.coordinate = kingPosition;
 
@@ -114,19 +116,19 @@ public class ChessBoard
             move.target.moved = true;
             move.target.coordinate = rookPosition;
         }
-        else if (move.moveDefinition.enPassant)
-        {
-
-        }
         else
         {
-            board[move.originCoordinate.x, move.originCoordinate.y] = null;
             if (!move.target.IsUnityNull())
             {
                 OnCapture(move.target);
             }
             board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
             move.mover.coordinate = move.targetCoordinate;
+        }
+        if (move.moveDefinition.enPassant)
+        {
+            Vector2Int capturedPawnCoordinate = move.originCoordinate + move.moveDefinition.targetCoordinate;
+            board[capturedPawnCoordinate.x, capturedPawnCoordinate.y] = null;
         }
         move.mover.moved = true;
 
@@ -136,6 +138,8 @@ public class ChessBoard
         }
 
         SwapTurn();
+
+        moveHistory.Add(move);
 
         if (!HasLegalMoves(activeTeam))
         {
@@ -356,11 +360,10 @@ public class ChessBoard
                     {
                         if (targetPiece.moved)
                         {
-                            // Invalid move: Rook has moved!
+                            // Invalid castle: Rook has moved!
                             //Debug.Log($"{moveDefinition}: Rook has moved!");
                             continue;
                         }
-                        // Squares between are not threatened
                         bool safe = true;
                         for (int i = 0; i < clearCoordinates.Count; i++)
                         {
@@ -373,20 +376,19 @@ public class ChessBoard
                         }
                         if (!safe)
                         {
-                            // Invalid move: King would pass through a check!
+                            // Invalid castle: King would pass through a check!
                             //Debug.Log($"{moveDefinition}: King would pass through a check!");
                             continue;
                         }
-                        // King is not in check
                         if (CellIsTargeted(mover.coordinate, mover.team))
                         {
-                            // Invalid move: King is in check!
+                            // Invalid castle: King is in check!
                             //Debug.Log($"{moveDefinition}: King is in check!");
                             continue;
 
                         }
                         //Debug.Log($"{moveDefinition}: Legal move!");
-                        Vector2Int kingTargetCoordinate = mover.coordinate + new Vector2Int(2,0);
+                        Vector2Int kingTargetCoordinate = mover.coordinate + new Vector2Int(2, 0);
                         if (moveDefinition.targetCoordinate.x < 0)
                         {
                             kingTargetCoordinate.x -= 4;
@@ -402,6 +404,25 @@ public class ChessBoard
                         repeat = false;
                         continue;
                     }
+                }
+                else if (moveDefinition.enPassant)
+                {
+                    Move lastMove = moveHistory[moveHistory.Count - 1];
+                    if (lastMove.mover != targetPiece || lastMove.moveDefinition != Resources.Load("MoveDefinitions/Pawn/PawnForward2") as MoveDefinition)
+                    {
+                        // Invalid en passant: the targeted piece does not meet the requirements!
+                        Debug.Log($"{moveDefinition}: the targeted piece does not meet the requirements!");
+                        continue;
+                    }
+                    Debug.Log($"{moveDefinition}: Legal move!");
+                    Vector2Int pawnTargetCoordinate = new Vector2Int(moveDefinition.targetCoordinate.x, 1);
+                    if (mover.team == TEAM.BLACK)
+                    {
+                        pawnTargetCoordinate.y = -1;
+                    }
+                    pawnTargetCoordinate += mover.coordinate;
+                    legalMoves.Add(new Move(moveDefinition, mover, targetPiece, mover.coordinate, pawnTargetCoordinate));
+                    continue;
                 }
                 else if (moveDefinition.captureMode == CAPTURE_MODE.NO_CAPTURE)
                 {
@@ -501,5 +522,11 @@ public class ChessBoard
     {
         get { return _gameOver; }
         set { _gameOver = value; }
+    }
+    [SerializeField] List<Move> _moveHistory;
+    public List<Move> moveHistory
+    {
+        get { return _moveHistory; }
+        set { _moveHistory = value; }
     }
 }

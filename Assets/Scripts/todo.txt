@@ -11,9 +11,10 @@ CHANGELOG
 	- Basic moves
 	- Set up board
 	- Castling
+	- En passant
 
 TODO
-	- En Passant
+	- Undo
 	- Try a "tag" system in which arbitrary pieces can be assigned a "noisy" tag that makes them make noise when moving or something
 		- Promotable (Pawn)
 		- Noisy

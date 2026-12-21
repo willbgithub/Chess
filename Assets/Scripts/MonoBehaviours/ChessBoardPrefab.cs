@@ -85,10 +85,6 @@ public class ChessBoardPrefab : MonoBehaviour
             rookOriginCell.chessPiece = null;
             newRookCell.chessPiece = rook;
         }
-        else if (move.moveDefinition.enPassant)
-        {
-
-        }
         else
         {
             ChessBoardCellPrefab originCell = GetChessBoardCell(move.originCoordinate);
@@ -96,6 +92,11 @@ public class ChessBoardPrefab : MonoBehaviour
             ChessPiecePrefab mover = move.mover.parent;
             originCell.chessPiece = null;
             targetCell.chessPiece = mover;
+            if (move.moveDefinition.enPassant)
+            {
+                ChessBoardCellPrefab capturedPawnCell = GetChessBoardCell(move.originCoordinate + move.moveDefinition.targetCoordinate);
+                capturedPawnCell.chessPiece = null;
+            }
         }
         OnDeselect();
     }
