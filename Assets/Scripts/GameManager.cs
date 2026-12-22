@@ -13,6 +13,8 @@ public class GameManager : MonoBehaviour
         NOISY,          // make noise when moving
     };
 
+    public const float ANIMATION_TIME = 0.07f;
+
     public static List<Vector2Int> Clone(List<Vector2Int> original)
     {
         List<Vector2Int> copy = new List<Vector2Int>();

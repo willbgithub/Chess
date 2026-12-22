@@ -14,9 +14,13 @@ CHANGELOG
 	- En passant
 	- Undo
 	- Promotion
+	- Movement animations
+	- Sounds
 
 TODO
-	- Movement animations
+	
 	- Draw via repetition
 	- Draw via 50-move rule
-	
+	- Moves should have subtypes. Standard, en passant, castle. Each one could have specific variables relating to them.
+		- More info stored makes it much easier to undo and execute moves
+		- It also makes it more modular. Less information means more assumptions, like board being 8x8

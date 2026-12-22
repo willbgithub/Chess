@@ -6,10 +6,20 @@ using static UnityEngine.Rendering.DebugUI;
 
 public class ChessPiecePrefab : MonoBehaviour
 {
-    
+    [SerializeField] ChessBoardPrefab _parent;
+    public ChessBoardPrefab parent
+    {
+        get { return _parent; }
+        set { _parent = value; }
+    }
     [SerializeField] Image image;
     [SerializeField] GameObject selectedImage;
     [SerializeField] ChessPiece _chessPiece;
+
+    // Animation
+    [SerializeField] Vector3 movementPerFrame;
+    [SerializeField] Vector2 endPosition;
+    [SerializeField] float animationTime;
     public ChessPiece chessPiece
     {
         get { return _chessPiece; }
@@ -28,6 +38,15 @@ public class ChessPiecePrefab : MonoBehaviour
             }
         }
     }
+    public void StartAnimation(Vector2 startPosition, Vector2 endPosition)
+    {
+        //Debug.Log($"ChessPiecePrefab: StartAnimation({startPosition}, {endPosition})");
+        transform.position = startPosition;
+        this.endPosition = endPosition;
+        movementPerFrame = (endPosition - startPosition) / ANIMATION_TIME;
+        animationTime = 0;
+        enabled = true;
+    }
     public void OnPromotion()
     {
         name = chessPiece.chessPieceDefinition.pieceName;
@@ -37,9 +56,10 @@ public class ChessPiecePrefab : MonoBehaviour
             image.sprite = chessPiece.chessPieceDefinition.blackSprite;
         }
     }
-    public void Initialize(ChessPiece chessPiece)
+    public void Initialize(ChessBoardPrefab parent, ChessPiece chessPiece)
     {
         //Debug.Log($"ChessPiecePrefab: Initialize({chessPiece})");
+        this.parent = parent;
         this.chessPiece = chessPiece;
         SetSelected(false);
     }
@@ -54,6 +74,7 @@ public class ChessPiecePrefab : MonoBehaviour
     void Awake()
     {
         //Debug.Log("ChessPiecePrefab: Awake()");
+        enabled = false;
     }
     void Start()
     {
@@ -61,6 +82,17 @@ public class ChessPiecePrefab : MonoBehaviour
     }
     void Update()
     {
-        
+        animationTime += Time.deltaTime;
+        if (animationTime >= ANIMATION_TIME)
+        {
+            // End the animation
+            transform.position = endPosition;
+            enabled = false;
+            parent.OnPieceAnimationEnd(this);
+        }
+        else
+        {
+            transform.position += movementPerFrame * Time.deltaTime;
+        }
     }
 }

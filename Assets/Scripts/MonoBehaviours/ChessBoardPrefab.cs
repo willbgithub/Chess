@@ -11,6 +11,8 @@ public class ChessBoardPrefab : MonoBehaviour
     [SerializeField] ChessBoardCellPrefab chessBoardCellPrefab;
     [SerializeField] ChessBoardCellPrefab[,] _chessBoardCells;
     [SerializeField] ChessPiecePrefab chessPiecePrefab;
+    [SerializeField] Transform chessBoardCellContainer;
+    [SerializeField] Transform animatingPiecesContainer;
 
     [SerializeField] ChessPiecePrefab _selectedPiece;
     public ChessPiecePrefab selectedPiece
@@ -37,8 +39,59 @@ public class ChessBoardPrefab : MonoBehaviour
     [SerializeField] ChessPieceDefinition queenDefinition;
     [SerializeField] ChessPieceDefinition kingDefinition;
 
+    public void OnCastle()
+    {
+        if (parent.IsUnityNull())
+        {
+            return;
+        }
+        parent.OnCastle();
+    }
+    public void OnGameEnd()
+    {
+        if (parent.IsUnityNull())
+        {
+            return;
+        }
+        parent.OnGameEnd();
+    }
+    public void OnMoveCheck()
+    {
+        if (parent.IsUnityNull())
+        {
+            return;
+        }
+        parent.OnMoveCheck();
+    }
+    public void OnMove(TEAM team)
+    {
+        if (parent.IsUnityNull())
+        {
+            return;
+        }
+        parent.OnMove(team);
+    }
+    public void OnPromote()
+    {
+        if (parent.IsUnityNull())
+        {
+            return;
+        }
+        parent.OnPromote();
+    }
 
-    
+    void OnPieceAnimationStart(ChessPiecePrefab chessPiece, Vector2 startPosition, Vector2 endPosition)
+    {
+        //Debug.Log($"ChessBoardPrefab: OnPieceAnimationStart({chessPiece})");
+        chessPiece.transform.SetParent(animatingPiecesContainer);
+        chessPiece.StartAnimation(startPosition, endPosition);
+    }
+    public void OnPieceAnimationEnd(ChessPiecePrefab chessPiece)
+    {
+        //Debug.Log($"ChessBoardPrefab: OnPieceAnimationEnd({chessPiece})");
+        chessPiece.transform.SetParent(GetChessBoardCell(chessPiece.chessPiece.coordinate).transform);
+        chessPiece.transform.SetAsFirstSibling();
+    }
     public void OnChessBoardCellClick(ChessBoardCellPrefab chessBoardCell)
     {
         //Debug.Log($"ChessBoardPrefab: OnChessBoardCellClick({chessBoardCell})");
@@ -67,7 +120,7 @@ public class ChessBoardPrefab : MonoBehaviour
     }
     public void OnPromotionPrompt()
     {
-        Debug.Log($"ChessBoardPrefab: OnPromotionPrompt()");
+        //Debug.Log($"ChessBoardPrefab: OnPromotionPrompt()");
         parent.OnPromotionPrompt(chessBoard.activeTeam);
     }
     public void OnPromote(ChessPieceDefinition promotion)
@@ -77,6 +130,10 @@ public class ChessBoardPrefab : MonoBehaviour
     public void OnCapture(ChessPiece _chessPiece)
     {
         Destroy(_chessPiece.parent.gameObject);
+    }
+    public void PlayCaptureNoise()
+    {
+        parent.OnCapture();
     }
     public void OnExecuteMove(Move move)
     {
@@ -101,6 +158,9 @@ public class ChessBoardPrefab : MonoBehaviour
             ChessPiecePrefab rook = move.target.parent;
             rookOriginCell.chessPiece = null;
             newRookCell.chessPiece = rook;
+
+            OnPieceAnimationStart(king, kingOriginCell.transform.position, newKingCell.transform.position);
+            OnPieceAnimationStart(rook, rookOriginCell.transform.position, newRookCell.transform.position);
         }
         else
         {
@@ -114,6 +174,7 @@ public class ChessBoardPrefab : MonoBehaviour
                 ChessBoardCellPrefab capturedPawnCell = GetChessBoardCell(move.originCoordinate + move.moveDefinition.targetCoordinate);
                 capturedPawnCell.chessPiece = null;
             }
+            OnPieceAnimationStart(mover, originCell.transform.position, targetCell.transform.position);
         }
         OnDeselect();
     }
@@ -123,7 +184,31 @@ public class ChessBoardPrefab : MonoBehaviour
         Debug.Log($"ChessBoardPrefab: OnUndoMove({move})");
         if (move.moveDefinition.castle)
         {
+            // Move king
+            ChessBoardCellPrefab kingOriginCell = GetChessBoardCell(move.originCoordinate);
+            ChessBoardCellPrefab newKingCell = GetChessBoardCell(move.targetCoordinate);
+            ChessPiecePrefab king = move.mover.parent;
+            newKingCell.chessPiece = null;
+            kingOriginCell.chessPiece = king;
+            
+            // Move rook
+            ChessBoardCellPrefab rookOriginCell = GetChessBoardCell(move.target.coordinate);
+            Vector2Int rookPostCastleCoordinate = new Vector2Int(5, 0);
+            if (move.moveDefinition.targetCoordinate.x < 0)
+            {
+                rookPostCastleCoordinate.x = 3;
+            }
+            if (move.mover.team == TEAM.BLACK)
+            {
+                rookPostCastleCoordinate.y = 7;
+            }
+            ChessBoardCellPrefab newRookCell = GetChessBoardCell(rookPostCastleCoordinate);
+            ChessPiecePrefab rook = move.target.parent;
+            newRookCell.chessPiece = null;
+            rookOriginCell.chessPiece = rook;
 
+            OnPieceAnimationStart(king, newKingCell.transform.position, kingOriginCell.transform.position);
+            OnPieceAnimationStart(rook, newRookCell.transform.position, rookOriginCell.transform.position);
         }
         else
         {
@@ -145,6 +230,7 @@ public class ChessBoardPrefab : MonoBehaviour
                 ChessBoardCellPrefab capturedPawnCell = GetChessBoardCell(move.originCoordinate + move.moveDefinition.targetCoordinate);
                 capturedPawnCell.chessPiece = move.target.parent;
             }
+            OnPieceAnimationStart(mover, targetCell.transform.position, originCell.transform.position);
         }
         OnDeselect();
     }
@@ -195,7 +281,7 @@ public class ChessBoardPrefab : MonoBehaviour
         {
             for (int column = 0; column < 8; column++)
             {
-                ChessBoardCellPrefab chessBoardCell = Instantiate(chessBoardCellPrefab, transform);
+                ChessBoardCellPrefab chessBoardCell = Instantiate(chessBoardCellPrefab, chessBoardCellContainer);
                 chessBoardCells[column, row] = chessBoardCell;
                 chessBoardCell.Initialize(this, column, row);
                 if ((row + column) % 2 == 0)
@@ -247,7 +333,7 @@ public class ChessBoardPrefab : MonoBehaviour
     {
         ChessBoardCellPrefab chessBoardCell = chessBoardCells[_chessPiece.coordinate.x, _chessPiece.coordinate.y];
         ChessPiecePrefab chessPiece = Instantiate(chessPiecePrefab, chessBoardCell.transform);
-        chessPiece.Initialize(_chessPiece);
+        chessPiece.Initialize(this, _chessPiece);
         chessBoardCell.chessPiece = chessPiece;
         if (_chessPiece.parent.IsUnityNull())
         {

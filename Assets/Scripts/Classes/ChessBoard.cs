@@ -124,6 +124,7 @@ public class ChessBoard
             board[rookOrigin.x, rookOrigin.y] = null;
             board[rookPosition.x, rookPosition.y] = move.target;
             move.target.coordinate = rookPosition;
+            
         }
         else
         {
@@ -186,6 +187,7 @@ public class ChessBoard
 
         if (!HasLegalMoves(activeTeam))
         {
+            
             if (KingIsSafe(activeTeam))
             {
                 OnStalemate();
@@ -194,6 +196,46 @@ public class ChessBoard
             OnCheckmated(activeTeam);
             return;
         }
+
+        // Move did not end the game
+        if (!parent.IsUnityNull())
+        {
+            bool soundPlayed = false;
+            if (move.moveDefinition.castle)
+            {
+                parent.OnCastle();
+                soundPlayed = true;
+            }
+            if (!KingIsSafe(activeTeam))
+            {
+                parent.OnMoveCheck();
+                soundPlayed = true;
+            }
+            if (!promotionMove.IsUnityNull())
+            {
+                parent.OnPromote();
+                soundPlayed = true;
+            }
+            if (!move.target.IsUnityNull() && !soundPlayed)
+            {
+                parent.PlayCaptureNoise();
+                soundPlayed = true;
+            }
+            
+            
+            if (!soundPlayed)
+            {
+                if (activeTeam == TEAM.WHITE)
+                {
+                    parent.OnMove(TEAM.BLACK);
+                }
+                else
+                {
+                    parent.OnMove(TEAM.WHITE);
+                }
+            }
+        }
+        promotionMove = null;
     }
     public void UndoLastMove()
     {
@@ -215,16 +257,18 @@ public class ChessBoard
                 rookPosition.x = -1;
                 rookOrigin.x = 0;
             }
-            // Move king 2 spaces towards rook
+            kingPosition += move.originCoordinate;
+            // Move king back to origin point
             board[move.originCoordinate.x, move.originCoordinate.y] = move.mover;
             move.mover.coordinate = move.originCoordinate;
             board[kingPosition.x, kingPosition.y] = null;
 
-            // Move rook to the left/right of the king's origin coordinate
+            // Move back to the origin point
             board[rookOrigin.x, rookOrigin.y] = move.target;
-
-            board[rookPosition.x, rookPosition.y] = move.target;
-            move.target.coordinate = rookPosition;
+            rookPosition += move.originCoordinate;
+            
+            board[rookPosition.x, rookPosition.y] = null;
+            move.target.coordinate = rookOrigin;
         }
         else
         {
@@ -268,6 +312,44 @@ public class ChessBoard
         moveHistory.RemoveAt(moveHistory.Count - 1);
 
         gameOver = false;
+
+        if (!parent.IsUnityNull())
+        {
+            bool soundPlayed = false;
+            if (move.moveDefinition.castle)
+            {
+                parent.OnCastle();
+                soundPlayed = true;
+            }
+            if (!KingIsSafe(activeTeam))
+            {
+                parent.OnMoveCheck();
+                soundPlayed = true;
+            }
+            if (!promotionMove.IsUnityNull())
+            {
+                parent.OnPromote();
+                soundPlayed = true;
+            }
+            if (!move.target.IsUnityNull() && !soundPlayed)
+            {
+                parent.PlayCaptureNoise();
+                soundPlayed = true;
+            }
+
+
+            if (!soundPlayed)
+            {
+                if (activeTeam == TEAM.WHITE)
+                {
+                    parent.OnMove(TEAM.BLACK);
+                }
+                else
+                {
+                    parent.OnMove(TEAM.WHITE);
+                }
+            }
+        }
     }
     bool HasLegalMoves(TEAM team)
     {
@@ -300,10 +382,11 @@ public class ChessBoard
     void OnCapture(ChessPiece chessPiece)
     {
         //Debug.Log($"OnCapture({chessPiece})");
-        if (!parent.IsUnityNull())
+        if (parent.IsUnityNull())
         {
-            parent.OnCapture(chessPiece);
+            return;
         }
+        parent.OnCapture(chessPiece);
     }
     // Returns whether the cell is targeted by an enemy piece
     public bool CellIsTargeted(Vector2Int observedCoordinate, TEAM victim)
@@ -636,7 +719,14 @@ public class ChessBoard
     public bool gameOver
     {
         get { return _gameOver; }
-        set { _gameOver = value; }
+        set
+        {
+            _gameOver = value;
+            if (value && !parent.IsUnityNull())
+            {
+                parent.OnGameEnd();
+            }
+        }
     }
     [SerializeField] List<Move> _moveHistory;
     public List<Move> moveHistory

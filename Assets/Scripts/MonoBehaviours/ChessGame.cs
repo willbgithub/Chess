@@ -17,6 +17,31 @@ public class ChessGame : MonoBehaviour
     [SerializeField] Image bishopImage;
     [SerializeField] Image knightImage;
 
+    [SerializeField] AudioClip audioCapture;
+    [SerializeField] AudioClip audioCastle;
+    [SerializeField] AudioClip audioGameEnd;
+    [SerializeField] AudioClip audioGameStart;
+    [SerializeField] AudioClip audioMoveCheck;
+    [SerializeField] AudioClip audioMoveBlack;
+    [SerializeField] AudioClip audioMoveWhite;
+    [SerializeField] AudioClip audioPromote;
+
+    [SerializeField] AudioSource audioManager;
+
+    void PlaySound(AudioClip sound)
+    {
+        if (audioManager.isPlaying)
+        {
+            AudioSource newAudioSource = Instantiate(new GameObject()).AddComponent<AudioSource>();
+            newAudioSource.resource = sound;
+            newAudioSource.Play();
+        }
+        else
+        {
+            audioManager.resource = sound;
+            audioManager.Play();
+        }
+    }
     public void OnPromotionPrompt(TEAM team)
     {
         promotionPanel.SetActive(true);
@@ -60,6 +85,38 @@ public class ChessGame : MonoBehaviour
         chessBoard.UndoLastMove();
     }
 
+    public void OnCapture()
+    {
+        PlaySound(audioCapture);
+    }
+    public void OnCastle()
+    {
+        PlaySound(audioCastle);
+    }
+    public void OnGameEnd()
+    {
+        PlaySound(audioGameEnd);
+    }
+    public void OnMoveCheck()
+    {
+        PlaySound(audioMoveCheck);
+    }
+    public void OnMove(TEAM team)
+    {
+        if (team == TEAM.WHITE)
+        {
+            PlaySound(audioMoveWhite);
+        }
+        else
+        {
+            PlaySound(audioMoveBlack);
+        }
+    }
+    public void OnPromote()
+    {
+        PlaySound(audioPromote);
+    }
+
     // Built-in
     void Awake()
     {
@@ -68,6 +125,7 @@ public class ChessGame : MonoBehaviour
     void Start()
     {
         promotionPanel.SetActive(false);
+        PlaySound(audioGameStart);
     }
     void Update()
     {
