@@ -24,3 +24,4 @@ MonoBehaviour:
   _whiteSprite: {fileID: 21300000, guid: ca783447623068249b4572ede428e786, type: 3}
   _blackSprite: {fileID: 21300000, guid: 8d3ec053f3b54074387c6330b8d09212, type: 3}
   _pieceName: Knight
+  _tags: 01000000

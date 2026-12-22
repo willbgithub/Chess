@@ -52,6 +52,30 @@ MonoBehaviour:
   chessBoard:
     _parent: {fileID: 0}
     _activeTeam: 0
+    _gameOver: 0
+    _moveHistory: []
+    _promotionMove:
+      _moveDefinition: {fileID: 0}
+      _moverOriginal:
+        _parent: {fileID: 0}
+        _chessPieceDefinition: {fileID: 0}
+        _team: 0
+        _moves: []
+        _coordinate: {x: 0, y: 0}
+      _mover:
+        _parent: {fileID: 0}
+        _chessPieceDefinition: {fileID: 0}
+        _team: 0
+        _moves: []
+        _coordinate: {x: 0, y: 0}
+      _target:
+        _parent: {fileID: 0}
+        _chessPieceDefinition: {fileID: 0}
+        _team: 0
+        _moves: []
+        _coordinate: {x: 0, y: 0}
+      _originCoordinate: {x: 0, y: 0}
+      _targetCoordinate: {x: 0, y: 0}
   lightSquareColor: {r: 0.77647066, g: 0.6627451, b: 0.45882356, a: 1}
   darkSquareColor: {r: 0.50980395, g: 0.36078432, b: 0.21960786, a: 1}
   chessBoardCellPrefab: {fileID: 3096388061427565404, guid: da1382a444629734789b279ac128d70e, type: 3}
@@ -63,6 +87,9 @@ MonoBehaviour:
   rookDefinition: {fileID: 11400000, guid: b8bc1dba7e446924bb1363d09ae43e6a, type: 2}
   queenDefinition: {fileID: 11400000, guid: 0a8255dc9e7c78c4191919ab8e68e48a, type: 2}
   kingDefinition: {fileID: 11400000, guid: 633d207e8d28be241a3d30b3d5941a29, type: 2}
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &4591157918827137348
 MonoBehaviour:
   m_ObjectHideFlags: 0

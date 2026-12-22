@@ -17,6 +17,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ff2857be62917d64197854473d434880, type: 2}
   - {fileID: 11400000, guid: 0332841e2a922774884216c4e1d96d38, type: 2}
   - {fileID: 11400000, guid: f092475ce5b9f294ba3d910c1d5433d1, type: 2}
+  - {fileID: 11400000, guid: 3abdb33c5ef2c634cb9cf9e94189d438, type: 2}
+  - {fileID: 11400000, guid: 27f5571d6ee91944fa9c50fbecbac665, type: 2}
   _whiteSprite: {fileID: 21300000, guid: fa70e47bcf4cef743b2fc686e929d2f8, type: 3}
   _blackSprite: {fileID: 21300000, guid: 0ed8c91f1c36ccd4d9837fa348101f22, type: 3}
   _pieceName: Pawn
+  _tags: 00000000

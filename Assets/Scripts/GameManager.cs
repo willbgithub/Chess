@@ -8,6 +8,10 @@ public class GameManager : MonoBehaviour
 
     public enum CAPTURE_MODE { NO_CAPTURE, CAPTURE, EXCLUSIVE_CAPTURE };
     public enum TEAM { WHITE, BLACK };
+    public enum TAG {
+        PROMOTABLE,     // can promote when reaching last rank of board
+        NOISY,          // make noise when moving
+    };
 
     public static List<Vector2Int> Clone(List<Vector2Int> original)
     {

@@ -2,6 +2,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using static GameManager;
+using static UnityEngine.Rendering.DebugUI;
 
 public class ChessPiecePrefab : MonoBehaviour
 {
@@ -25,6 +26,15 @@ public class ChessPiecePrefab : MonoBehaviour
             {
                 image.sprite = value.chessPieceDefinition.blackSprite;
             }
+        }
+    }
+    public void OnPromotion()
+    {
+        name = chessPiece.chessPieceDefinition.pieceName;
+        image.sprite = chessPiece.chessPieceDefinition.whiteSprite;
+        if (chessPiece.team == TEAM.BLACK)
+        {
+            image.sprite = chessPiece.chessPieceDefinition.blackSprite;
         }
     }
     public void Initialize(ChessPiece chessPiece)

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 703057d8a42d0664b85d69e311b822e7, type: 3}
   m_Name: EnPassantLeft
   m_EditorClassIdentifier: Assembly-CSharp::MoveDefinition
-  _targetCoordinate: {x: -1, y: 1}
+  _targetCoordinate: {x: -1, y: 0}
   _clearCoordinates: []
   _captureMode: 2
   _firstMove: 0

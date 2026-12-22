@@ -2,6 +2,7 @@ using UnityEngine;
 using System;
 using static GameManager;
 using Unity.VisualScripting;
+using System.Collections.Generic;
 
 [Serializable]
 public class ChessPiece
@@ -13,6 +14,7 @@ public class ChessPiece
         this.chessPieceDefinition = chessPieceDefinition;
         this.team = team;
         this.coordinate = coordinate;
+        moves = new List<Move>();
     }
     public ChessPiece(ChessPiece chessPiece)
     {
@@ -20,9 +22,22 @@ public class ChessPiece
         chessPieceDefinition = chessPiece.chessPieceDefinition;
         team = chessPiece.team;
         coordinate = chessPiece.coordinate;
+        moves = new List<Move>();
+        for (int i = 0; i < chessPiece.moves.Count; i++)
+        {
+            moves.Add(chessPiece.moves[i]);
+        }
     }
 
     // Functions
+    public void Promote(ChessPieceDefinition promotion)
+    {
+        chessPieceDefinition = promotion;
+        if (!parent.IsUnityNull())
+        {
+            parent.OnPromotion();
+        }
+    }
     public override string ToString()
     {
         return $"{chessPieceDefinition.pieceName}";
@@ -50,11 +65,11 @@ public class ChessPiece
         set { _team = value; }
     }
 
-    [SerializeField] bool _moved;
-    public bool moved
+    [SerializeReference] List<Move> _moves;
+    public List<Move> moves
     {
-        get { return _moved; }
-        set { _moved = value; }
+        get { return _moves; }
+        set { _moves = value; }
     }
 
     [SerializeField] Vector2Int _coordinate;

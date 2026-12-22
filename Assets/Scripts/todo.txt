@@ -12,9 +12,11 @@ CHANGELOG
 	- Set up board
 	- Castling
 	- En passant
+	- Undo
+	- Promotion
 
 TODO
-	- Undo
-	- Try a "tag" system in which arbitrary pieces can be assigned a "noisy" tag that makes them make noise when moving or something
-		- Promotable (Pawn)
-		- Noisy
+	- Movement animations
+	- Draw via repetition
+	- Draw via 50-move rule
+	

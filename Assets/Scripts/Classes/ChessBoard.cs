@@ -1,7 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Unity.VisualScripting;
+using UnityEditor.Overlays;
 using UnityEngine;
-using System;
 using static GameManager;
 using static UnityEngine.UI.Image;
 [Serializable]
@@ -36,6 +37,9 @@ public class ChessBoard
     }
 
     // Functions
+
+    
+
     // Returns whether the move keeps the mover's king safe or not
     public bool KeepsKingSafe(Move move)
     {
@@ -85,9 +89,15 @@ public class ChessBoard
         }
         board[move.targetCoordinate.x, move.targetCoordinate.y] = move.mover;
         move.mover.coordinate = move.targetCoordinate;
-        move.mover.moved = true;
+        move.mover.moves.Add(move);
 
         SwapTurn();
+    }
+    public void OnPromotion(ChessPieceDefinition choice)
+    {
+        Debug.Log($"ChessBoard: OnPromotion({choice})");
+        promotionMove.mover.Promote(choice);
+        ExecuteMoveStage2(promotionMove);
     }
     public void ExecuteMove(Move move)
     {
@@ -113,7 +123,6 @@ public class ChessBoard
             rookPosition += move.originCoordinate;
             board[rookOrigin.x, rookOrigin.y] = null;
             board[rookPosition.x, rookPosition.y] = move.target;
-            move.target.moved = true;
             move.target.coordinate = rookPosition;
         }
         else
@@ -130,10 +139,44 @@ public class ChessBoard
             Vector2Int capturedPawnCoordinate = move.originCoordinate + move.moveDefinition.targetCoordinate;
             board[capturedPawnCoordinate.x, capturedPawnCoordinate.y] = null;
         }
-        move.mover.moved = true;
+        move.mover.moves.Add(move);
 
+        bool proceed = true;
+        if (move.mover.chessPieceDefinition.tags.Contains(TAG.PROMOTABLE))
+        {
+            if ((move.mover.team != TEAM.WHITE || move.mover.coordinate.y != 7) && (move.mover.team != TEAM.BLACK || move.mover.coordinate.y != 0))
+            {
+                // Cannot promote; piece not on opposite rank!
+                Debug.Log($"Promotion invalid: Piece not on opposite rank!");
+            }
+            else
+            {
+                proceed = false;
+                promotionMove = move;
+                if (!parent.IsUnityNull())
+                {
+                    parent.OnPromotionPrompt();
+                }
+                else
+                {
+                    OnPromotion(Resources.Load("ChessPieceDefinitions/QueenDefinition") as ChessPieceDefinition);
+                }
+            }
+        }
+        if (proceed)
+        {
+            ExecuteMoveStage2(move);
+        }
+
+    }
+    void ExecuteMoveStage2(Move move)
+    {
         if (!parent.IsUnityNull())
         {
+            if (move.mover.chessPieceDefinition.tags.Contains(TAG.NOISY))
+            {
+                Debug.Log("MAKE SOME NOISE!");
+            }
             parent.OnExecuteMove(move);
         }
 
@@ -151,6 +194,80 @@ public class ChessBoard
             OnCheckmated(activeTeam);
             return;
         }
+    }
+    public void UndoLastMove()
+    {
+        Debug.Log($"ChessBoard: UndoLastMove()");
+        if (moveHistory.Count == 0)
+        {
+            return;
+        }
+        Move move = moveHistory[moveHistory.Count - 1];
+
+        if (move.moveDefinition.castle)
+        {
+            Vector2Int kingPosition = new Vector2Int(2, 0);
+            Vector2Int rookPosition = new Vector2Int(1, 0);
+            Vector2Int rookOrigin = new Vector2Int(7, move.originCoordinate.y);
+            if (move.targetCoordinate.x == 2)
+            {
+                kingPosition.x = -2;
+                rookPosition.x = -1;
+                rookOrigin.x = 0;
+            }
+            // Move king 2 spaces towards rook
+            board[move.originCoordinate.x, move.originCoordinate.y] = move.mover;
+            move.mover.coordinate = move.originCoordinate;
+            board[kingPosition.x, kingPosition.y] = null;
+
+            // Move rook to the left/right of the king's origin coordinate
+            board[rookOrigin.x, rookOrigin.y] = move.target;
+
+            board[rookPosition.x, rookPosition.y] = move.target;
+            move.target.coordinate = rookPosition;
+        }
+        else
+        {
+            // Bring mover back
+            board[move.originCoordinate.x, move.originCoordinate.y] = move.mover;
+            move.mover.coordinate = move.originCoordinate;
+            move.mover.Promote(move.moverOriginal.chessPieceDefinition);
+
+            if (!move.target.IsUnityNull())
+            {
+                // Respawn the target back on its square
+                ChessPiece target = move.target;
+                if (!parent.IsUnityNull())
+                {
+                    parent.PlacePiece(target);
+                }
+                else
+                {
+                    PlacePiece(target);
+                }
+            }
+            else
+            {
+                board[move.targetCoordinate.x, move.targetCoordinate.y] = null;
+            }
+        }
+        if (move.moveDefinition.enPassant)
+        {
+            Vector2Int capturedPawnCoordinate = move.originCoordinate + move.moveDefinition.targetCoordinate;
+            board[capturedPawnCoordinate.x, capturedPawnCoordinate.y] = move.target;
+        }
+        move.mover.moves.RemoveAt(move.mover.moves.Count-1);
+
+        if (!parent.IsUnityNull())
+        {
+            parent.OnUndoMove(move);
+        }
+
+        SwapTurn();
+
+        moveHistory.RemoveAt(moveHistory.Count - 1);
+
+        gameOver = false;
     }
     bool HasLegalMoves(TEAM team)
     {
@@ -232,7 +349,7 @@ public class ChessBoard
                             continue;
                         }
                     }
-                    if (chessPiece.moved && moveDefinition.firstMove)
+                    if (chessPiece.moves.Count > 0 && moveDefinition.firstMove)
                     {
                         // Invalid move: Piece has moved already and the move disallows that!
                         //Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
@@ -329,7 +446,7 @@ public class ChessBoard
                 return legalMoves;
             }
         }
-        if (mover.moved && moveDefinition.firstMove)
+        if (mover.moves.Count > 0 && moveDefinition.firstMove)
         {
             // Invalid move: Piece has moved already and the move disallows that!
             //Debug.Log($"{moveDefinition}: Piece has already moved and the move disallows that!");
@@ -358,7 +475,7 @@ public class ChessBoard
                 {
                     if (moveDefinition.castle)
                     {
-                        if (targetPiece.moved)
+                        if (targetPiece.moves.Count > 0)
                         {
                             // Invalid castle: Rook has moved!
                             //Debug.Log($"{moveDefinition}: Rook has moved!");
@@ -400,7 +517,6 @@ public class ChessBoard
                     {
                         // Invalid move: Target space is occupied by friendly piece!
                         //Debug.Log($"{moveDefinition}: Target space is occupied by friendly piece!");
-                        //Debug.Log($"Yes... {moveDefinition}, the move that is NOT castling. The move with {moveDefinition.castle} set to false. yes. that one.");
                         repeat = false;
                         continue;
                     }
@@ -411,10 +527,10 @@ public class ChessBoard
                     if (lastMove.mover != targetPiece || lastMove.moveDefinition != Resources.Load("MoveDefinitions/Pawn/PawnForward2") as MoveDefinition)
                     {
                         // Invalid en passant: the targeted piece does not meet the requirements!
-                        Debug.Log($"{moveDefinition}: the targeted piece does not meet the requirements!");
+                        //Debug.Log($"{moveDefinition}: the targeted piece does not meet the requirements!");
                         continue;
                     }
-                    Debug.Log($"{moveDefinition}: Legal move!");
+                    //Debug.Log($"{moveDefinition}: Legal move!");
                     Vector2Int pawnTargetCoordinate = new Vector2Int(moveDefinition.targetCoordinate.x, 1);
                     if (mover.team == TEAM.BLACK)
                     {
@@ -445,7 +561,6 @@ public class ChessBoard
                 continue;
             }
             Move move = new Move(moveDefinition, mover, targetPiece, mover.coordinate, coordinate);
-
             if (!KeepsKingSafe(move))
             {
                 // Invalid move: This move doesn't keep the king safe!
@@ -528,5 +643,11 @@ public class ChessBoard
     {
         get { return _moveHistory; }
         set { _moveHistory = value; }
+    }
+    [SerializeField] Move _promotionMove;
+    public Move promotionMove
+    {
+        get { return _promotionMove; }
+        set { _promotionMove = value; }
     }
 }

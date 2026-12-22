@@ -9,6 +9,7 @@ public class Move
     {
         this.moveDefinition = moveDefinition;
         this.mover = mover;
+        _moverOriginal = new ChessPiece(mover);
         this.target = target;
         this.originCoordinate = originCoordinate;
         this.targetCoordinate = targetCoordinate;
@@ -16,6 +17,7 @@ public class Move
     public Move(Move move)
     {
         mover = new ChessPiece(move.mover);
+        _moverOriginal = new ChessPiece(move.mover);
         if (!move.target.IsUnityNull())
         {
             target = new ChessPiece(move.target);
@@ -37,6 +39,11 @@ public class Move
     {
         get { return _moveDefinition; }
         set { _moveDefinition = value; }
+    }
+    [SerializeField] ChessPiece _moverOriginal;
+    public ChessPiece moverOriginal
+    {
+        get { return _moverOriginal; }
     }
     [SerializeField] ChessPiece _mover;
     public ChessPiece mover
